@@ -44,7 +44,7 @@ Der erste Build dauert ein paar Minuten (ESP-IDF + LVGL).
 - **Gesicht antippen**: Buddy guckt kurz überrascht, HA bekommt das Event `esphome.desk_buddy_tap` (Daten: `stimmung`). Damit kannst du später z. B. das Schreibtischlicht schalten.
 - **Lange drücken**: Infoseite mit Bürotemperatur, Luftfeuchte, CO₂, PM2.5, Außen, Wetter, Schreibtisch- und Server-Verbrauch. Antippen bringt dich zurück.
 - **Boot-Taste**: kurz fröhlich.
-- **Nachts** (Stimmung `schlaeft`) dimmt das Backlight auf 12 %, sonst 85 %. Das Backlight ist auch als `light.desk_buddy_display` in HA.
+- **Nachts** (Stimmung `schlaeft`) dimmt das Backlight auf 12 %, sonst 85 %. Das Backlight ist auch als `light.buro_desk_buddy_display` in HA.
 - **Testen**: `input_select.desk_buddy_stimmung_test` auf einen Ausdruck stellen, zurück auf „Automatik“. Oder Aktion `esphome.desk_buddy_set_mood` mit `mood: lueften`.
 
 ## Ausdrücke
@@ -68,12 +68,12 @@ Die Reihenfolge oben ist die Priorität. Blinzeln (manchmal doppelt) und Umschau
 | Symptom | Ursache / Abhilfe |
 |---|---|
 | Boot-Schleife, Log „PSRAM chip is not connected, or wrong PSRAM line mode“ | `psram: mode: quad` statt `octal` |
-| Display bleibt schwarz oder Bild flackert/streifig, Log ok | Backlight: `light.desk_buddy_display` an? Sonst die Init-Sequenz: Freenoves Werte weichen in ein paar Registern (0x70, 0x86, 0x90–0x97, 0xBA) von der LCDwiki-Sequenz im ESPHome-Modell ab. Dann den `display:`-Block durch die [Freenove-Variante](#fallback-display-mit-freenoves-init-sequenz) unten ersetzen |
+| Display bleibt schwarz oder Bild flackert/streifig, Log ok | Backlight: `light.buro_desk_buddy_display` an? Sonst die Init-Sequenz: Freenoves Werte weichen in ein paar Registern (0x70, 0x86, 0x90–0x97, 0xBA) von der LCDwiki-Sequenz im ESPHome-Modell ab. Dann den `display:`-Block durch die [Freenove-Variante](#fallback-display-mit-freenoves-init-sequenz) unten ersetzen |
 | Farben falsch (blau/rot vertauscht, invertiert) | `color_order: bgr` bzw. `invert_colors: false` unter `display:` ergänzen |
 | Bild steht auf dem Kopf | unter `lvgl:` `rotation: 180` ergänzen |
 | Touch reagiert nicht, Log „Touch controller not ready“ | `reset_pin` testweise entfernen; I²C-Scan im Log prüfen (0x55 und 0x18 sollten da sein) |
 | Touch an falscher Stelle | unter `touchscreen:` `transform:` mit `mirror_x`/`mirror_y`/`swap_xy` ergänzen. LVGL dreht die Touch-Koordinaten bei `rotation` schon mit |
-| Umlaute fehlen | Roboto über `gfonts://` bringt Latin-Zeichen mit, sonst `glyphs:` ergänzen |
+| Umlaute oder Sonderzeichen als Kästchen | Zeichen fehlt in der Schrift. Die Fonts laden `glyphsets: [GF_Latin_Core]` (Umlaute, °, µ, ³) plus `glyphs: ["–…₂"]`. Neue Zeichen (z. B. in Sprüchen im Package) dort ergänzen. Der Standard `GF_Latin_Kernel` hat keine Umlaute (in v1 so gewesen) |
 
 ## Fallback: Display mit Freenoves Init-Sequenz
 

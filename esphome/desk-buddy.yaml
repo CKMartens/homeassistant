@@ -1,7 +1,7 @@
 # Desk Buddy – animiertes Gesicht + HA-Daten auf dem Freenove FNK0104N
 # (ESP32-S3, 3,5" IPS 320x480 im Hochformat, ST77922 über QSPI, Touch im Panel-Chip)
 #
-# Stand: v1.1 (2026-11-29), Hochformat. v1 lief auf der Hardware.
+# Stand: v1.2 (2026-11-29), Hochformat, Umlaute in den Schriften. Läuft auf der Hardware.
 # Doku:   docs/desk_buddy.md
 # HA:     packages/desk_buddy.yaml liefert sensor.desk_buddy_stimmung (+ Attribute spruch, wetter)
 #
@@ -278,15 +278,28 @@ desk_buddy_face:
   id: buddy
 
 font:
+  # GF_Latin_Core bringt äöüÄÖÜß, ° , µ und ³ mit, die extra glyphs den Rest
+  # (Gedankenstrich, Auslassungspunkte, tiefgestellte 2 für CO₂).
+  # bpp 4 = Kantenglättung.
   - file: "gfonts://Roboto"
     id: font_s
     size: 18
+    bpp: 4
+    glyphsets: [GF_Latin_Core]
+    glyphs: ["–…₂"]
+    ignore_missing_glyphs: true # Roboto hat die Kombinationszeichen aus GF_Latin_Core nicht, egal
   - file: "gfonts://Roboto"
     id: font_m
     size: 24
+    bpp: 4
+    glyphsets: [GF_Latin_Core]
+    glyphs: ["–…₂"]
+    ignore_missing_glyphs: true # Roboto hat die Kombinationszeichen aus GF_Latin_Core nicht, egal
   - file: "gfonts://Roboto@700"
     id: font_l
     size: 40
+    bpp: 4
+    glyphs: ["0123456789:-"]
 
 lvgl:
   displays: [lcd]
