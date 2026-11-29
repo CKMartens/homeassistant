@@ -51,6 +51,7 @@ Wer lieber die volle YAML im Builder hat: nach jedem Merge den Inhalt von `espho
 ## Bedienung
 
 - **Gesicht antippen**: Buddy guckt kurz überrascht, HA bekommt das Event `esphome.desk_buddy_tap` (Daten: `stimmung`). Damit kannst du später z. B. das Schreibtischlicht schalten.
+- **Infoleiste unten**: Uhrzeit, darunter Büro innen (Temperatur, Luftfeuchte), darunter außen (Wetter-Icon, Ecowitt-Temperatur, Wetter von `weather.forecast_home`). Icons aus Material Design Icons, nur die benötigten Glyphen werden eingebaut.
 - **Lange drücken**: Infoseite mit Bürotemperatur, Luftfeuchte, CO₂, PM2.5, Außen, Wetter, Schreibtisch- und Server-Verbrauch. Antippen bringt dich zurück.
 - **Boot-Taste**: kurz fröhlich.
 - **Nachts** (Stimmung `schlaeft`) dimmt das Backlight auf 12 %, sonst 85 %. Das Backlight ist auch als `light.buro_desk_buddy_display` in HA.
@@ -172,6 +173,7 @@ display:
 | 1.2 | 2026-11-29 | Umlaute und Sonderzeichen in den Schriften |
 | 1.3 | 2026-11-29 | Firmware-Anzeige (Start, Infoseite, HA), Components bei jedem Build frisch, Builder-Stub |
 | 1.4 | 2026-11-29 | Sprechblase oben entfernt, Gesichtsfarbe per `input_select.desk_buddy_farbe` (fest oder „Nach Gefühl“), Infoleiste mit mehr Kontrast (schwarz, Werte weiß, fett, größer) |
+| 1.5 | 2026-11-29 | Infoleiste dreizeilig: Uhrzeit / innen Temperatur + Luftfeuchte / außen Wetter-Icon (MDI), Temperatur, Wetter. Dezimalkomma. CO₂ nur noch auf der Infoseite und über die Gesichtsfarbe |
 
 ## Ideen für später
 

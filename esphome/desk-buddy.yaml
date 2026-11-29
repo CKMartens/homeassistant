@@ -16,7 +16,7 @@ substitutions:
   friendly_name: Desk Buddy
   # Bei jeder Änderung hochzählen: steht beim Start unten im Display, auf der
   # Infoseite und in HA als Firmware-Version des Geräts.
-  fw_version: "1.4"
+  fw_version: "1.5"
   # Neonplan-Farben aus dem Dashboard-Theme
   c_bg: "0x000000"
   c_bar: "0x0D1628"
@@ -30,6 +30,7 @@ substitutions:
   e_pm25: sensor.buro_buero_luftguetesensor_pm25
   e_out: sensor.ws2350_v2_38_outdoor_temperature
   e_mood: sensor.desk_buddy_stimmung
+  e_weather: weather.forecast_home
   e_desk_power: sensor.buro_schreibtisch_verbrauch_leistung
   e_server_power: sensor.buro_buero_server_verbrauch_leistung
 
@@ -197,9 +198,6 @@ sensor:
     entity_id: ${e_co2}
     on_value:
       - lvgl.label.update:
-          id: lbl_co2
-          text: !lambda 'return std::isnan(x) ? std::string("– ppm") : str_sprintf("%.0f ppm", x);'
-      - lvgl.label.update:
           id: info_co2
           text: !lambda 'return std::isnan(x) ? std::string("–") : str_sprintf("%.0f ppm", x);'
   - platform: homeassistant
@@ -208,7 +206,11 @@ sensor:
     on_value:
       - lvgl.label.update:
           id: lbl_out
-          text: !lambda 'return std::isnan(x) ? std::string("– °C") : str_sprintf("%.1f °C", x);'
+          text: !lambda |-
+            if (std::isnan(x)) return std::string("– °C");
+            auto s = str_sprintf("%.1f °C", x);
+            for (auto &c : s) if (c == '.') c = ',';
+            return s;
       - lvgl.label.update:
           id: info_out
           text: !lambda 'return std::isnan(x) ? std::string("–") : str_sprintf("%.1f °C", x);'
@@ -217,12 +219,22 @@ sensor:
     entity_id: ${e_temp}
     on_value:
       - lvgl.label.update:
+          id: lbl_in_temp
+          text: !lambda |-
+            if (std::isnan(x)) return std::string("– °C");
+            auto s = str_sprintf("%.1f °C", x);
+            for (auto &c : s) if (c == '.') c = ',';
+            return s;
+      - lvgl.label.update:
           id: info_temp
           text: !lambda 'return std::isnan(x) ? std::string("–") : str_sprintf("%.1f °C", x);'
   - platform: homeassistant
     id: ha_hum
     entity_id: ${e_hum}
     on_value:
+      - lvgl.label.update:
+          id: lbl_in_hum
+          text: !lambda 'return std::isnan(x) ? std::string("– %") : str_sprintf("%.0f %%", x);'
       - lvgl.label.update:
           id: info_hum
           text: !lambda 'return std::isnan(x) ? std::string("–") : str_sprintf("%.0f %%", x);'
@@ -275,6 +287,26 @@ text_sensor:
     on_value:
       - lambda: id(buddy).set_color(x);
   - platform: homeassistant
+    id: ha_weather_state
+    entity_id: ${e_weather}
+    on_value:
+      - lvgl.label.update:
+          id: lbl_wx_icon
+          text: !lambda |-
+            // HA-Wetterzustand -> Material-Design-Icon (Codepoints aus @mdi/font 7.4.47)
+            static const char *const icons[][2] = {
+              {"clear-night", "\U000F0594"}, {"cloudy", "\U000F0590"},
+              {"exceptional", "\U000F0F2F"}, {"fog", "\U000F0591"},
+              {"hail", "\U000F0592"}, {"lightning", "\U000F0593"},
+              {"lightning-rainy", "\U000F067E"}, {"partlycloudy", "\U000F0595"},
+              {"pouring", "\U000F0596"}, {"rainy", "\U000F0597"},
+              {"snowy", "\U000F0598"}, {"snowy-rainy", "\U000F067F"},
+              {"sunny", "\U000F0599"}, {"windy", "\U000F059D"},
+              {"windy-variant", "\U000F059E"}};
+            for (const auto &e : icons)
+              if (x == e[0]) return std::string(e[1]);
+            return std::string("\U000F0625");  // help-circle-outline
+  - platform: homeassistant
     id: ha_wetter
     entity_id: ${e_mood}
     attribute: wetter
@@ -302,6 +334,19 @@ desk_buddy_face:
   id: buddy
 
 font:
+  # Wetter- und Raum-Icons (Material Design Icons 7.4.47, nur die benötigten Glyphen)
+  - file:
+      type: web
+      url: https://raw.githubusercontent.com/Templarian/MaterialDesign-Webfont/v7.4.47/fonts/materialdesignicons-webfont.ttf
+    id: font_i
+    size: 30
+    bpp: 4
+    glyphs: [
+      "\U000F0594", "\U000F0590", "\U000F0F2F", "\U000F0591", "\U000F0592",
+      "\U000F0593", "\U000F067E", "\U000F0595", "\U000F0596", "\U000F0597",
+      "\U000F0598", "\U000F067F", "\U000F0599", "\U000F059D", "\U000F059E",
+      "\U000F0F55", "\U000F058E", "\U000F0625"
+    ]
   # GF_Latin_Core bringt äöüÄÖÜß, ° , µ und ³ mit, die extra glyphs den Rest
   # (Gedankenstrich, Auslassungspunkte, tiefgestellte 2 für CO₂).
   # bpp 4 = Kantenglättung.
@@ -323,7 +368,7 @@ font:
     id: font_v # Werte in der Infoleiste: fett und groß, damit man sie auch von der Seite liest
     size: 30
     bpp: 4
-    glyphs: ["0123456789.,–-°Cpm "]
+    glyphs: ["0123456789.,–-°C% "]
   - file: "gfonts://Roboto@700"
     id: font_l
     size: 40
@@ -357,7 +402,7 @@ lvgl:
             x: 0
             y: 0
             width: 320
-            height: 330
+            height: 300
             pad_all: 0
             radius: 0
             border_width: 0
@@ -374,19 +419,20 @@ lvgl:
         - label:
             id: lbl_fw_boot
             x: 0
-            y: 302
+            y: 272
             width: 320
             text_align: center
             text: ""
             text_font: font_s
             text_color: ${c_dim}
+        # Infoleiste: Uhrzeit / innen Temperatur + Luftfeuchte / außen Wetter-Icon, Temperatur, Wetter
         - obj:
             x: 0
-            y: 330
+            y: 300
             width: 320
-            height: 150
+            height: 180
             radius: 0
-            pad_all: 6
+            pad_all: 4
             bg_color: ${c_bg}
             border_width: 3
             border_side: top
@@ -414,25 +460,61 @@ lvgl:
                   layout:
                     type: flex
                     flex_flow: row
-                    flex_align_main: space_evenly
+                    flex_align_main: center
                     flex_align_cross: center
                     flex_align_track: center
+                    pad_column: 6
                   widgets:
+                    - label:
+                        text: "\U000F0F55" # home-thermometer-outline
+                        text_font: font_i
+                        text_color: ${c_accent}
+                    - label:
+                        id: lbl_in_temp
+                        text: "– °C"
+                        text_font: font_v
+                        text_color: 0xFFFFFF
+                    - label:
+                        text: "\U000F058E" # water-percent
+                        text_font: font_i
+                        text_color: ${c_accent}
+                        pad_left: 14
+                    - label:
+                        id: lbl_in_hum
+                        text: "– %"
+                        text_font: font_v
+                        text_color: 0xFFFFFF
+              - obj:
+                  width: 100%
+                  height: size_content
+                  pad_all: 0
+                  bg_opa: transp
+                  border_width: 0
+                  scrollable: false
+                  layout:
+                    type: flex
+                    flex_flow: row
+                    flex_align_main: center
+                    flex_align_cross: center
+                    flex_align_track: center
+                    pad_column: 6
+                  widgets:
+                    - label:
+                        id: lbl_wx_icon
+                        text: "\U000F0625"
+                        text_font: font_i
+                        text_color: ${c_accent}
                     - label:
                         id: lbl_out
                         text: "– °C"
                         text_font: font_v
                         text_color: 0xFFFFFF
                     - label:
-                        id: lbl_co2
-                        text: "– ppm"
-                        text_font: font_v
+                        id: lbl_wx
+                        text: ""
+                        text_font: font_m
                         text_color: 0xFFFFFF
-              - label:
-                  id: lbl_wx
-                  text: ""
-                  text_font: font_m
-                  text_color: 0xFFFFFF
+                        pad_left: 6
 
     # ---- Seite 2: mehr Daten (langer Druck aufs Gesicht, Tippen zurück)
     - id: page_info
