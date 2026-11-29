@@ -1,7 +1,7 @@
 # Desk Buddy – animiertes Gesicht + HA-Daten auf dem Freenove FNK0104N
 # (ESP32-S3, 3,5" IPS 320x480 im Hochformat, ST77922 über QSPI, Touch im Panel-Chip)
 #
-# Stand: v1.2 (2026-11-29), Hochformat, Umlaute in den Schriften. Läuft auf der Hardware.
+# Stand: siehe fw_version unten (Changelog in docs/desk_buddy.md)
 # Doku:   docs/desk_buddy.md
 # HA:     packages/desk_buddy.yaml liefert sensor.desk_buddy_stimmung (+ Attribute spruch, wetter)
 #
@@ -14,6 +14,9 @@
 substitutions:
   name: desk-buddy
   friendly_name: Desk Buddy
+  # Bei jeder Änderung hochzählen: steht beim Start unten im Display, auf der
+  # Infoseite und in HA als Firmware-Version des Geräts.
+  fw_version: "1.3"
   # Neonplan-Farben aus dem Dashboard-Theme
   c_bg: "0x000000"
   c_bar: "0x0D1628"
@@ -34,10 +37,25 @@ esphome:
   name: ${name}
   friendly_name: ${friendly_name}
   min_version: 2026.11.0
+  project:
+    name: ckmartens.desk_buddy
+    version: ${fw_version}
   on_boot:
     - priority: -100
       then:
-        - lambda: id(buddy).create(id(face_area));
+        - lambda: |-
+            id(buddy).create(id(face_area));
+            auto t = ESPTime::from_epoch_local(App.get_build_time());
+            id(fw_text) = std::string("v${fw_version} · Build ") + t.strftime("%d.%m. %H:%M");
+            ESP_LOGI("desk_buddy", "Firmware %s", id(fw_text).c_str());
+        - lvgl.label.update:
+            id: lbl_fw_boot
+            text: !lambda return id(fw_text);
+        - lvgl.label.update:
+            id: info_fw
+            text: !lambda return id(fw_text);
+        - delay: 8s
+        - lvgl.widget.hide: lbl_fw_boot
 
 esp32:
   variant: esp32s3
@@ -58,7 +76,7 @@ external_components:
       ref: main
       path: esphome/components
     components: [st77922_touch, desk_buddy_face]
-    refresh: 1d
+    refresh: 0s # bei jedem Build die aktuellen Components von GitHub holen
 
 logger:
 
@@ -84,6 +102,11 @@ wifi:
     ssid: Desk-Buddy-Setup
 
 captive_portal:
+
+globals:
+  # "v1.3 · Build 29.11. 13:07", wird in on_boot gefüllt (dann ist die Zeitzone gesetzt)
+  - id: fw_text
+    type: std::string
 
 time:
   - platform: homeassistant
@@ -226,6 +249,9 @@ sensor:
           text: !lambda 'return std::isnan(x) ? std::string("–") : str_sprintf("%.0f W", x);'
 
 text_sensor:
+  - platform: version
+    name: ESPHome-Version
+    entity_category: diagnostic
   - platform: homeassistant
     id: ha_mood
     entity_id: ${e_mood}
@@ -349,6 +375,15 @@ lvgl:
             text: ""
             text_font: font_s
             text_color: ${c_text}
+        - label:
+            id: lbl_fw_boot
+            x: 0
+            y: 302
+            width: 320
+            text_align: center
+            text: ""
+            text_font: font_s
+            text_color: ${c_dim}
         - obj:
             x: 0
             y: 330
@@ -419,7 +454,7 @@ lvgl:
             layout:
               type: grid
               grid_columns: [fr(1), fr(1)]
-              grid_rows: [content, content, content, content, content, content, content, content]
+              grid_rows: [content, content, content, content, content, content, content, content, fr(1)]
               pad_row: 4
               pad_column: 12
             widgets:
@@ -439,3 +474,4 @@ lvgl:
               - label: {id: info_desk, text: "–", styles: info_val, grid_cell_column_pos: 0, grid_cell_row_pos: 7}
               - label: {text: "Server", styles: info_key, grid_cell_column_pos: 1, grid_cell_row_pos: 6}
               - label: {id: info_server, text: "–", styles: info_val, grid_cell_column_pos: 1, grid_cell_row_pos: 7}
+              - label: {id: info_fw, text: "", styles: info_key, grid_cell_column_pos: 0, grid_cell_column_span: 2, grid_cell_row_pos: 8, grid_cell_x_align: center}

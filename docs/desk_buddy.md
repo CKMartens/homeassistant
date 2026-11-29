@@ -8,6 +8,7 @@ Stand v1.1 (2026-11-29): läuft auf der Hardware (Display, Gesicht, Animationen)
 
 | Datei | Zweck |
 |---|---|
+| [`esphome/desk-buddy-builder.yaml`](../esphome/desk-buddy-builder.yaml) | Kurzer Stub für den Device Builder, zieht die eigentliche YAML aus diesem Repo |
 | [`esphome/desk-buddy.yaml`](../esphome/desk-buddy.yaml) | ESPHome-Gerät: Display, Touch, Backlight, LED, Akku, HA-Sensoren, LVGL-Seiten |
 | [`esphome/components/desk_buddy_face/`](../esphome/components/desk_buddy_face) | External Component: das Gesicht (Augen, Lider, Brauen, Mund, Blinzeln, Umschauen, Effekte) |
 | [`esphome/components/st77922_touch/`](../esphome/components/st77922_touch) | External Component: Touch-Treiber für den ST77922 (Touch sitzt im Panel-Chip) |
@@ -38,6 +39,14 @@ ESPHome kennt das Panel seit 2026.11 als `mipi_spi`-Modell `ES3C35P` (LCDwiki-Bo
 4. **In HA übernehmen**: Einstellungen → Geräte & Dienste → unter „Entdeckt“ den Desk Buddy hinzufügen und den `desk_buddy_api_key` als Verschlüsselungsschlüssel eingeben. Danach beim Gerät (Zahnrad/„Konfigurieren“) „Gerät darf Home-Assistant-Aktionen ausführen“ einschalten. **Solange das Gerät nicht in HA eingebunden ist, bekommt es keine Daten:** Uhrzeit bleibt `--:--`, Werte `– °C` / `– ppm`, Stimmung bleibt `entspannt`.
 
 Der erste Build dauert ein paar Minuten (ESP-IDF + LVGL).
+
+## Updates einspielen
+
+**Empfohlen: Stub statt Kopie.** Im Device Builder `desk-buddy.yaml` öffnen, den ganzen Inhalt durch [`esphome/desk-buddy-builder.yaml`](../esphome/desk-buddy-builder.yaml) ersetzen (6 Zeilen `packages:`). Ab dann reicht nach jedem Merge ein **Install → Wirelessly**, der Builder holt YAML und Components selbst frisch von GitHub (`refresh: 0s`).
+
+Wer lieber die volle YAML im Builder hat: nach jedem Merge den Inhalt von `esphome/desk-buddy.yaml` neu reinkopieren. Sonst baut der Builder die alte Version, und weil die Components bis v1.2 nur einmal am Tag neu geholt wurden (`refresh: 1d`), half auch kein neues Install.
+
+**Prüfen, ob die neue Firmware drauf ist:** Beim Start steht für 8 s unten im Bild `v1.3 · Build 29.11. 13:07`, dauerhaft unten auf der Infoseite (lange drücken). In HA steht die Version in den Geräteinfos (Firmware), dazu `sensor.buro_desk_buddy_esphome_version` mit Build-Zeit. Im Log: `Firmware v… · Build …`. Bei jeder Änderung `fw_version` in den substitutions hochzählen.
 
 ## Bedienung
 
@@ -149,6 +158,15 @@ display:
       - [0xF0, 0x00]
       - [0xD0, 0x00]
 ```
+
+## Versionen
+
+| Version | Datum | Änderung |
+|---|---|---|
+| 1.0 | 2026-11-29 | erste Version, Querformat |
+| 1.1 | 2026-11-29 | Hochformat 320×480 (USB-C unten) für Kevin Chromiks Gehäuse |
+| 1.2 | 2026-11-29 | Umlaute und Sonderzeichen in den Schriften |
+| 1.3 | 2026-11-29 | Firmware-Anzeige (Start, Infoseite, HA), Components bei jedem Build frisch, Builder-Stub |
 
 ## Ideen für später
 
