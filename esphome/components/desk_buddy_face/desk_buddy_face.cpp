@@ -8,10 +8,11 @@ namespace desk_buddy_face {
 
 static const char *const TAG = "desk_buddy_face";
 
-// Geometry, relative to the centre of the face container (designed for 480 x 250).
-static const int16_t EYE_DX = 90;       // horizontal distance eye centre <-> face centre
+// Geometry, relative to the centre of the face container. EYE_DX and BOX_W follow the
+// container width in create(): 90/124 at 480 px (landscape), 74/112 at 320 px (portrait).
+static int16_t EYE_DX = 90;             // horizontal distance eye centre <-> face centre
 static const int16_t EYE_Y = -25;       // vertical offset of the eyes
-static const int16_t BOX_W = 124;       // eye clip box
+static int16_t BOX_W = 124;             // eye clip box
 static const int16_t BOX_H = 140;
 static const int16_t LID_BOT_W = 190;   // round lower lid (makes "^^" happy eyes)
 static const int16_t LID_BOT_H = 130;
@@ -90,6 +91,12 @@ void DeskBuddyFace::create(lv_obj_t *parent) {
   if (this->created_)
     return;
   this->root_ = parent;
+  lv_obj_update_layout(parent);
+  int32_t width = lv_obj_get_width(parent);
+  if (width > 0 && width < 440) {
+    EYE_DX = (int16_t) (width * 23 / 100);  // 320 px -> 73
+    BOX_W = (int16_t) (width * 35 / 100);   // 320 px -> 112
+  }
   lv_obj_set_style_bg_color(parent, lv_color_hex(BG), 0);
   lv_obj_set_style_bg_opa(parent, LV_OPA_COVER, 0);
   lv_obj_remove_flag(parent, LV_OBJ_FLAG_SCROLLABLE);

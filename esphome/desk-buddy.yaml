@@ -1,7 +1,7 @@
 # Desk Buddy – animiertes Gesicht + HA-Daten auf dem Freenove FNK0104N
-# (ESP32-S3, 3,5" IPS 320x480, ST77922 über QSPI, Touch im Panel-Chip)
+# (ESP32-S3, 3,5" IPS 320x480 im Hochformat, ST77922 über QSPI, Touch im Panel-Chip)
 #
-# Stand: v1 (2026-11-29), ungetestet auf echter Hardware.
+# Stand: v1.1 (2026-11-29), Hochformat. v1 lief auf der Hardware.
 # Doku:   docs/desk_buddy.md
 # HA:     packages/desk_buddy.yaml liefert sensor.desk_buddy_stimmung (+ Attribute spruch, wetter)
 #
@@ -291,7 +291,8 @@ font:
 lvgl:
   displays: [lcd]
   touchscreens: [touch]
-  rotation: 90 # Querformat 480x320; Gesicht steht falsch herum? -> 270
+  # Hochformat 320x480, USB-C unten (natives Panel, keine Software-Drehung).
+  # Steht das Bild auf dem Kopf: rotation: 180
   buffer_size: 25%
   bg_color: ${c_bg}
   text_color: ${c_text}
@@ -313,8 +314,8 @@ lvgl:
             id: face_area
             x: 0
             y: 0
-            width: 480
-            height: 250
+            width: 320
+            height: 330
             pad_all: 0
             radius: 0
             border_width: 0
@@ -331,20 +332,17 @@ lvgl:
         - label:
             id: bubble
             align: top_mid
-            y: 4
+            y: 8
             text: ""
             text_font: font_s
             text_color: ${c_text}
         - obj:
             x: 0
-            y: 250
-            width: 480
-            height: 70
+            y: 330
+            width: 320
+            height: 150
             radius: 0
-            pad_left: 12
-            pad_right: 12
-            pad_top: 0
-            pad_bottom: 0
+            pad_all: 6
             bg_color: ${c_bar}
             border_width: 2
             border_side: top
@@ -352,8 +350,8 @@ lvgl:
             scrollable: false
             layout:
               type: flex
-              flex_flow: row
-              flex_align_main: space_between
+              flex_flow: column
+              flex_align_main: space_evenly
               flex_align_cross: center
               flex_align_track: center
             widgets:
@@ -362,14 +360,28 @@ lvgl:
                   text: "--:--"
                   text_font: font_l
                   text_color: ${c_accent}
-              - label:
-                  id: lbl_out
-                  text: "– °C"
-                  text_font: font_m
-              - label:
-                  id: lbl_co2
-                  text: "– ppm"
-                  text_font: font_m
+              - obj:
+                  width: 100%
+                  height: size_content
+                  pad_all: 0
+                  bg_opa: transp
+                  border_width: 0
+                  scrollable: false
+                  layout:
+                    type: flex
+                    flex_flow: row
+                    flex_align_main: space_evenly
+                    flex_align_cross: center
+                    flex_align_track: center
+                  widgets:
+                    - label:
+                        id: lbl_out
+                        text: "– °C"
+                        text_font: font_m
+                    - label:
+                        id: lbl_co2
+                        text: "– ppm"
+                        text_font: font_m
               - label:
                   id: lbl_wx
                   text: ""
@@ -382,8 +394,8 @@ lvgl:
       scrollable: false
       widgets:
         - obj:
-            width: 480
-            height: 320
+            width: 320
+            height: 480
             radius: 0
             border_width: 0
             pad_all: 14
@@ -398,13 +410,13 @@ lvgl:
               pad_row: 4
               pad_column: 12
             widgets:
-              - label: {text: "Büro Temperatur", styles: info_key, grid_cell_column_pos: 0, grid_cell_row_pos: 0}
+              - label: {text: "Temperatur", styles: info_key, grid_cell_column_pos: 0, grid_cell_row_pos: 0}
               - label: {id: info_temp, text: "–", styles: info_val, grid_cell_column_pos: 0, grid_cell_row_pos: 1}
-              - label: {text: "Büro Luftfeuchte", styles: info_key, grid_cell_column_pos: 1, grid_cell_row_pos: 0}
+              - label: {text: "Luftfeuchte", styles: info_key, grid_cell_column_pos: 1, grid_cell_row_pos: 0}
               - label: {id: info_hum, text: "–", styles: info_val, grid_cell_column_pos: 1, grid_cell_row_pos: 1}
               - label: {text: "CO₂ Büro", styles: info_key, grid_cell_column_pos: 0, grid_cell_row_pos: 2}
               - label: {id: info_co2, text: "–", styles: info_val, grid_cell_column_pos: 0, grid_cell_row_pos: 3}
-              - label: {text: "Feinstaub PM2.5", styles: info_key, grid_cell_column_pos: 1, grid_cell_row_pos: 2}
+              - label: {text: "PM2.5", styles: info_key, grid_cell_column_pos: 1, grid_cell_row_pos: 2}
               - label: {id: info_pm25, text: "–", styles: info_val, grid_cell_column_pos: 1, grid_cell_row_pos: 3}
               - label: {text: "Außen", styles: info_key, grid_cell_column_pos: 0, grid_cell_row_pos: 4}
               - label: {id: info_out, text: "–", styles: info_val, grid_cell_column_pos: 0, grid_cell_row_pos: 5}

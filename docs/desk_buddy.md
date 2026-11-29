@@ -2,7 +2,7 @@
 
 Ein kleiner Schreibtisch-Kumpel: animiertes Roboter-Gesicht auf dem Freenove ESP32-S3 3,5" Touch-Display, dazu Uhrzeit und HA-Daten. Läuft mit ESPHome + LVGL, die Laune kommt aus Home Assistant.
 
-Stand v1 (2026-11-29): Config validiert gegen ESPHome 2026.11.1, C++ gegen LVGL 9.6 geprüft. **Noch nicht auf echter Hardware getestet.**
+Stand v1.1 (2026-11-29): läuft auf der Hardware (Display, Gesicht, Animationen). Seit v1.1 im **Hochformat** (320×480, USB-C unten), damit Kevin Chromiks Gehäuse-Druckdateien passen: Gesicht oben, Uhrzeit, Außentemperatur, CO₂ und Wetter darunter.
 
 ## Dateien
 
@@ -35,7 +35,7 @@ ESPHome kennt das Panel seit 2026.11 als `mipi_spi`-Modell `ES3C35P` (LCDwiki-Bo
 1. **HA-Package**: `packages/desk_buddy.yaml` nach `/config/packages/` kopieren, Konfiguration prüfen, Template-Entitäten und Eingabe-Auswahl neu laden. Danach gibt es `sensor.desk_buddy_stimmung` und `input_select.desk_buddy_stimmung_test`.
 2. **Secrets** in der ESPHome-`secrets.yaml` (Device Builder → Secrets): `wifi_ssid`, `wifi_password` (meist schon da) und `desk_buddy_api_key`. Den Schlüssel erzeugen, z. B. `openssl rand -base64 32` oder in PowerShell `[Convert]::ToBase64String((1..32 | % {Get-Random -Max 256}))`. OTA nutzt denselben Schlüssel.
 3. **Gerät anlegen**: im Device Builder neues Gerät „desk-buddy“, Inhalt von `esphome/desk-buddy.yaml` reinkopieren, *Install → Manual download* (Factory-Image) und per USB-C mit [web.esphome.io](https://web.esphome.io) flashen. Ab dann OTA.
-4. **In HA übernehmen**: ESPHome-Gerät hinzufügen (wird gefunden), dann in den Geräteoptionen „Gerät darf Home-Assistant-Aktionen ausführen“ einschalten. Sonst kommt das Tipp-Event nicht an.
+4. **In HA übernehmen**: Einstellungen → Geräte & Dienste → unter „Entdeckt“ den Desk Buddy hinzufügen und den `desk_buddy_api_key` als Verschlüsselungsschlüssel eingeben. Danach beim Gerät (Zahnrad/„Konfigurieren“) „Gerät darf Home-Assistant-Aktionen ausführen“ einschalten. **Solange das Gerät nicht in HA eingebunden ist, bekommt es keine Daten:** Uhrzeit bleibt `--:--`, Werte `– °C` / `– ppm`, Stimmung bleibt `entspannt`.
 
 Der erste Build dauert ein paar Minuten (ESP-IDF + LVGL).
 
@@ -70,7 +70,7 @@ Die Reihenfolge oben ist die Priorität. Blinzeln (manchmal doppelt) und Umschau
 | Boot-Schleife, Log „PSRAM chip is not connected, or wrong PSRAM line mode“ | `psram: mode: quad` statt `octal` |
 | Display bleibt schwarz oder Bild flackert/streifig, Log ok | Backlight: `light.desk_buddy_display` an? Sonst die Init-Sequenz: Freenoves Werte weichen in ein paar Registern (0x70, 0x86, 0x90–0x97, 0xBA) von der LCDwiki-Sequenz im ESPHome-Modell ab. Dann den `display:`-Block durch die [Freenove-Variante](#fallback-display-mit-freenoves-init-sequenz) unten ersetzen |
 | Farben falsch (blau/rot vertauscht, invertiert) | `color_order: bgr` bzw. `invert_colors: false` unter `display:` ergänzen |
-| Bild steht auf dem Kopf | `lvgl: rotation: 270` statt `90` |
+| Bild steht auf dem Kopf | unter `lvgl:` `rotation: 180` ergänzen |
 | Touch reagiert nicht, Log „Touch controller not ready“ | `reset_pin` testweise entfernen; I²C-Scan im Log prüfen (0x55 und 0x18 sollten da sein) |
 | Touch an falscher Stelle | unter `touchscreen:` `transform:` mit `mirror_x`/`mirror_y`/`swap_xy` ergänzen. LVGL dreht die Touch-Koordinaten bei `rotation` schon mit |
 | Umlaute fehlen | Roboto über `gfonts://` bringt Latin-Zeichen mit, sonst `glyphs:` ergänzen |
