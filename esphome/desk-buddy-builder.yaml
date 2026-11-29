@@ -1,0 +1,14 @@
+# Desk Buddy – Stub für den ESPHome Device Builder
+#
+# Diesen Inhalt als /config/esphome/desk-buddy.yaml verwenden (statt die ganze
+# Konfiguration reinzukopieren). Der Builder holt sich dann bei jedem
+# "Install" die aktuelle esphome/desk-buddy.yaml samt Components aus diesem Repo.
+# Secrets (wifi_ssid, wifi_password, desk_buddy_api_key) kommen weiter aus der
+# lokalen ESPHome-secrets.yaml.
+
+packages:
+  desk_buddy:
+    url: https://github.com/ckmartens/homeassistant
+    ref: main
+    files: [esphome/desk-buddy.yaml]
+    refresh: 0s
