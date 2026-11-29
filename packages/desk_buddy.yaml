@@ -5,9 +5,11 @@
 #
 # Liefert:
 #   sensor.desk_buddy_stimmung          Zustand = Ausdruck, den das Display zeigt
-#     Attribut spruch                   Text in der Sprechblase oben
+#     Attribut farbe                    Gesichtsfarbe als Hex ("37E0FF") oder "auto" = nach Gefühl
 #     Attribut wetter                   Wetter auf Deutsch für die Infoleiste
+#     Attribut spruch                   kurzer Text zur Stimmung (seit v1.4 nicht mehr auf dem Display)
 #   input_select.desk_buddy_stimmung_test   "Automatik" oder ein fester Ausdruck (zum Ausprobieren)
+#   input_select.desk_buddy_farbe           "Nach Gefühl" oder eine feste Farbe
 #
 # Ausdrücke (müssen zu MOODS in esphome/components/desk_buddy_face passen):
 #   entspannt, froehlich, muede, schlaeft, genervt, lueften, frierend, schwitzen, ueberrascht
@@ -32,6 +34,22 @@ input_select:
       - ueberrascht
     initial: Automatik
 
+  desk_buddy_farbe:
+    name: Desk Buddy Farbe
+    icon: mdi:palette
+    options:
+      - Nach Gefühl
+      - Cyan
+      - Türkis
+      - Grün
+      - Weiß
+      - Gelb
+      - Orange
+      - Rot
+      - Pink
+      - Lila
+      - Blau
+
 template:
   - trigger:
       - trigger: time_pattern
@@ -41,6 +59,7 @@ template:
       - trigger: state
         entity_id:
           - input_select.desk_buddy_stimmung_test
+          - input_select.desk_buddy_farbe
           - sensor.buro_buero_luftguetesensor_kohlendioxid
           - sensor.buro_buero_luftguetesensor_temperatur
           - weather.forecast_home
@@ -66,6 +85,13 @@ template:
         icon: mdi:robot-happy-outline
         state: "{{ stimmung | trim }}"
         attributes:
+          farbe: >
+            {% set farben = {
+              'Cyan': '37E0FF', 'Türkis': '1DE9B6', 'Grün': '4CFF6A', 'Weiß': 'F2F7FF',
+              'Gelb': 'FFE14A', 'Orange': 'FF9A1F', 'Rot': 'FF3B3B', 'Pink': 'FF5FC8',
+              'Lila': 'B07CFF', 'Blau': '4A8CFF'
+            } %}
+            {{ farben.get(states('input_select.desk_buddy_farbe'), 'auto') }}
           spruch: >
             {% set texte = {
               'schlaeft': 'Zzz …',

@@ -41,6 +41,8 @@ class DeskBuddyFace : public Component {
   const std::string &get_mood() const { return this->mood_name_; }
   void blink();
   void look(int16_t dx);
+  /// Fixed colour as hex ("37E0FF" or "#37E0FF"); "auto", "" or anything unparsable = colour per mood.
+  void set_color(const std::string &hex);
 
  protected:
   void apply_(const MoodSpec &m, bool animate);
@@ -63,6 +65,10 @@ class DeskBuddyFace : public Component {
   lv_obj_t *mouth_o_{nullptr};
   lv_obj_t *sweat_{nullptr};
 
+  void apply_colors_();
+  uint32_t color_() const;
+
+  int32_t color_override_{-1};  // -1 = colour from the mood
   const MoodSpec *mood_{nullptr};
   std::string mood_name_{"entspannt"};
   std::string restore_name_{};

@@ -56,11 +56,15 @@ Wer lieber die volle YAML im Builder hat: nach jedem Merge den Inhalt von `espho
 - **Nachts** (Stimmung `schlaeft`) dimmt das Backlight auf 12 %, sonst 85 %. Das Backlight ist auch als `light.buro_desk_buddy_display` in HA.
 - **Testen**: `input_select.desk_buddy_stimmung_test` auf einen Ausdruck stellen, zurück auf „Automatik“. Oder Aktion `esphome.desk_buddy_set_mood` mit `mood: lueften`.
 
+## Farbe
+
+`input_select.desk_buddy_farbe`: „Nach Gefühl“ nimmt die Farbe des Ausdrucks (Tabelle unten, z. B. rot beim Lüften, orange wenn genervt). Jede andere Auswahl färbt das Gesicht fest ein, die Ausdrücke bleiben. Das Package setzt dafür das Attribut `farbe` (Hex oder `auto`), das Gerät übernimmt es sofort, ohne neu zu flashen. Weitere Farben: im Package beim `input_select` und in der Tabelle `farben` ergänzen.
+
 ## Ausdrücke
 
 | Stimmung | Wann (Package) | Aussehen |
 |---|---|---|
-| `schlaeft` | 23–6 Uhr | Augen zu, langsames Atmen, Display gedimmt, „Zzz …“ |
+| `schlaeft` | 23–6 Uhr | Augen zu, langsames Atmen, Display gedimmt |
 | `lueften` | CO₂ Büro ≥ 1400 ppm | rot, böse Brauen, Mundwinkel runter, schüttelt sich alle paar Sekunden |
 | `genervt` | CO₂ ≥ 1000 ppm | orange, halb geschlossene Augen, böse Brauen, gerader Mund |
 | `frierend` | Büro < 18 °C | eisblau, besorgte Brauen, zittert |
@@ -70,7 +74,7 @@ Wer lieber die volle YAML im Builder hat: nach jedem Merge den Inhalt von `espho
 | `entspannt` | sonst | runde Augen, kleines Lächeln |
 | `ueberrascht` | beim Antippen | große Augen, hochgezogene Brauen, „O“-Mund |
 
-Die Reihenfolge oben ist die Priorität. Blinzeln (manchmal doppelt) und Umschauen laufen auf dem Gerät. Schwellen und Texte stehen im Package und lassen sich ohne neues Flashen ändern. Aussehen und neue Ausdrücke stehen in `desk_buddy_face.cpp` (Tabelle `MOODS`), Name in Package und `input_select` mitpflegen.
+Die Reihenfolge oben ist die Priorität. Blinzeln (manchmal doppelt) und Umschauen laufen auf dem Gerät. Schwellen stehen im Package und lassen sich ohne neues Flashen ändern. Aussehen und neue Ausdrücke stehen in `desk_buddy_face.cpp` (Tabelle `MOODS`), Name in Package und `input_select` mitpflegen.
 
 ## Wenn's beim ersten Start hakt
 
@@ -167,6 +171,7 @@ display:
 | 1.1 | 2026-11-29 | Hochformat 320×480 (USB-C unten) für Kevin Chromiks Gehäuse |
 | 1.2 | 2026-11-29 | Umlaute und Sonderzeichen in den Schriften |
 | 1.3 | 2026-11-29 | Firmware-Anzeige (Start, Infoseite, HA), Components bei jedem Build frisch, Builder-Stub |
+| 1.4 | 2026-11-29 | Sprechblase oben entfernt, Gesichtsfarbe per `input_select.desk_buddy_farbe` (fest oder „Nach Gefühl“), Infoleiste mit mehr Kontrast (schwarz, Werte weiß, fett, größer) |
 
 ## Ideen für später
 

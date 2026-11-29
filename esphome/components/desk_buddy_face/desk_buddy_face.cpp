@@ -1,4 +1,5 @@
 #include "desk_buddy_face.h"
+#include <cstdlib>
 #include "esphome/core/hal.h"
 #include "esphome/core/helpers.h"
 #include "esphome/core/log.h"
@@ -209,15 +210,50 @@ void DeskBuddyFace::set_brow_(lv_obj_t *line, lv_point_precise_t *pts, bool left
   lv_obj_remove_flag(line, LV_OBJ_FLAG_HIDDEN);
 }
 
+uint32_t DeskBuddyFace::color_() const {
+  if (this->color_override_ >= 0)
+    return (uint32_t) this->color_override_;
+  return this->mood_ != nullptr ? this->mood_->color : MOODS[0].color;
+}
+
+void DeskBuddyFace::apply_colors_() {
+  uint32_t rgb = this->color_();
+  lv_color_t c = lv_color_hex(rgb);
+  for (int i = 0; i < 2; i++) {
+    fill(this->iris_[i], rgb);
+    lv_obj_set_style_line_color(this->brow_[i], c, 0);
+  }
+  lv_obj_set_style_arc_color(this->mouth_arc_, c, LV_PART_MAIN);
+  fill(this->mouth_bar_, rgb);
+  lv_obj_set_style_border_color(this->mouth_o_, c, 0);
+}
+
+void DeskBuddyFace::set_color(const std::string &hex) {
+  int32_t value = -1;
+  std::string h = hex;
+  if (!h.empty() && h[0] == '#')
+    h = h.substr(1);
+  if (h.size() == 6) {
+    char *end = nullptr;
+    unsigned long v = strtoul(h.c_str(), &end, 16);
+    if (end != nullptr && *end == '\0')
+      value = (int32_t) (v & 0xFFFFFF);
+  }
+  if (value == this->color_override_)
+    return;
+  this->color_override_ = value;
+  ESP_LOGD(TAG, "Colour -> %s", value < 0 ? "per mood" : h.c_str());
+  if (this->created_ && this->mood_ != nullptr)
+    this->apply_colors_();
+}
+
 void DeskBuddyFace::apply_(const MoodSpec &m, bool animate_it) {
   const MoodSpec *old = this->mood_;
   this->mood_ = &m;
-  lv_color_t c = lv_color_hex(m.color);
   uint32_t ms = animate_it ? TRANSITION_MS : 0;
 
   for (int i = 0; i < 2; i++) {
     lv_anim_delete(this->iris_[i], nullptr);
-    fill(this->iris_[i], m.color);
     int32_t top_h = (BOX_H - m.eye_h) / 2 + m.lid_top;
     int32_t bot_y = m.eye_h / 2 - m.lid_bot + LID_BOT_H / 2;
     if (ms > 0 && old != nullptr) {
@@ -230,7 +266,6 @@ void DeskBuddyFace::apply_(const MoodSpec &m, bool animate_it) {
       lv_obj_set_height(this->lid_top_[i], top_h);
       lv_obj_set_y(this->lid_bot_[i], bot_y);
     }
-    lv_obj_set_style_line_color(this->brow_[i], c, 0);
     this->set_brow_(this->brow_[i], this->brow_pts_[i], i == 0, m.brow);
   }
 
@@ -238,9 +273,7 @@ void DeskBuddyFace::apply_(const MoodSpec &m, bool animate_it) {
   lv_obj_add_flag(this->mouth_arc_, LV_OBJ_FLAG_HIDDEN);
   lv_obj_add_flag(this->mouth_bar_, LV_OBJ_FLAG_HIDDEN);
   lv_obj_add_flag(this->mouth_o_, LV_OBJ_FLAG_HIDDEN);
-  lv_obj_set_style_arc_color(this->mouth_arc_, c, LV_PART_MAIN);
-  fill(this->mouth_bar_, m.color);
-  lv_obj_set_style_border_color(this->mouth_o_, c, 0);
+  this->apply_colors_();
   switch (m.mouth) {
     case MOUTH_SMILE:
       lv_arc_set_bg_angles(this->mouth_arc_, 45, 135);
