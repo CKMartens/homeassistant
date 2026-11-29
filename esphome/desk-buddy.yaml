@@ -1,0 +1,416 @@
+# Desk Buddy – animiertes Gesicht + HA-Daten auf dem Freenove FNK0104N
+# (ESP32-S3, 3,5" IPS 320x480, ST77922 über QSPI, Touch im Panel-Chip)
+#
+# Stand: v1 (2026-11-29), ungetestet auf echter Hardware.
+# Doku:   docs/desk_buddy.md
+# HA:     packages/desk_buddy.yaml liefert sensor.desk_buddy_stimmung (+ Attribute spruch, wetter)
+#
+# Nutzung im ESPHome Device Builder:
+#   1. Datei als /config/esphome/desk-buddy.yaml anlegen (Inhalt reinkopieren)
+#   2. In der ESPHome-secrets.yaml: wifi_ssid, wifi_password, desk_buddy_api_key
+#   3. Erstes Flashen per USB (Web-Serial / esphome run), danach OTA
+#   4. In HA beim ESPHome-Gerät "Gerät darf Home-Assistant-Aktionen ausführen" aktivieren (für das Tipp-Event)
+
+substitutions:
+  name: desk-buddy
+  friendly_name: Desk Buddy
+  # Neonplan-Farben aus dem Dashboard-Theme
+  c_bg: "0x000000"
+  c_bar: "0x0D1628"
+  c_accent: "0x37E0FF"
+  c_text: "0xE6F7FF"
+  c_dim: "0x7A8CA8"
+  # Entitäten in HA
+  e_co2: sensor.buro_buero_luftguetesensor_kohlendioxid
+  e_temp: sensor.buro_buero_luftguetesensor_temperatur
+  e_hum: sensor.buro_buero_luftguetesensor_luftfeuchtigkeit
+  e_pm25: sensor.buro_buero_luftguetesensor_pm25
+  e_out: sensor.ws2350_v2_38_outdoor_temperature
+  e_mood: sensor.desk_buddy_stimmung
+  e_desk_power: sensor.buro_schreibtisch_verbrauch_leistung
+  e_server_power: sensor.buro_buero_server_verbrauch_leistung
+
+esphome:
+  name: ${name}
+  friendly_name: ${friendly_name}
+  min_version: 2026.11.0
+  on_boot:
+    - priority: -100
+      then:
+        - lambda: id(buddy).create(id(face_area));
+
+esp32:
+  variant: esp32s3
+  flash_size: 16MB
+  framework:
+    type: esp-idf
+
+# Freenove nennt den PSRAM-Typ nicht. Steht im Boot-Log "PSRAM chip is not connected,
+# or wrong PSRAM line mode", hier auf "quad" umstellen.
+psram:
+  mode: octal
+  speed: 80MHz
+
+external_components:
+  - source:
+      type: git
+      url: https://github.com/ckmartens/homeassistant
+      ref: main
+      path: esphome/components
+    components: [st77922_touch, desk_buddy_face]
+    refresh: 1d
+
+logger:
+
+api:
+  encryption:
+    key: !secret desk_buddy_api_key
+  actions:
+    # Zum Testen aus HA: Aktion "ESPHome: desk_buddy_set_mood" mit mood: froehlich
+    - action: set_mood
+      variables:
+        mood: string
+      then:
+        - lambda: id(buddy).set_mood(mood);
+
+ota:
+  - platform: esphome
+    encryption: # nutzt den API-Schlüssel mit
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  ap:
+    ssid: Desk-Buddy-Setup
+
+captive_portal:
+
+time:
+  - platform: homeassistant
+    id: ha_time
+
+# ---------------------------------------------------------------- Hardware
+
+spi:
+  - id: display_qspi
+    type: quad
+    clk_pin: 12
+    data_pins: [11, 13, 14, 9]
+
+i2c:
+  - id: bus_i2c
+    sda: 38
+    scl: 39
+    frequency: 100kHz # Freenove-Touchcode nutzt 100 kHz; ES8311 (0x18) hängt am selben Bus
+
+display:
+  - platform: mipi_spi
+    id: lcd
+    model: ES3C35P # LCDwiki-Board mit gleichem ST77922-Panel, CS = GPIO10
+    spi_id: display_qspi
+    auto_clear_enabled: false
+    update_interval: never
+
+touchscreen:
+  - platform: st77922_touch
+    id: touch
+    display: lcd
+    i2c_id: bus_i2c
+    reset_pin: 48
+    # interrupt_pin: 47  # erst aktivieren, wenn Touch per Polling sicher läuft
+    update_interval: 50ms
+
+output:
+  - platform: ledc
+    id: backlight_pwm
+    pin: 41
+
+light:
+  - platform: monochromatic
+    id: backlight
+    name: Display
+    icon: mdi:monitor
+    output: backlight_pwm
+    restore_mode: ALWAYS_ON
+    default_transition_length: 600ms
+  - platform: esp32_rmt_led_strip
+    id: status_led
+    name: Status-LED
+    pin: 40
+    num_leds: 1
+    chipset: WS2812
+    channel_colors: GRB
+    restore_mode: ALWAYS_OFF
+
+binary_sensor:
+  - platform: gpio
+    id: boot_button
+    name: Taste
+    pin:
+      number: 0
+      inverted: true
+      mode:
+        input: true
+        pullup: true
+    on_click:
+      - lambda: id(buddy).flash_mood("froehlich", 2500);
+
+sensor:
+  - platform: adc
+    id: battery_voltage
+    name: Akkuspannung
+    pin: 8
+    attenuation: 12db
+    filters:
+      - multiply: 2.0 # Spannungsteiler 1:2 laut Freenove-Sketch
+    update_interval: 60s
+  - platform: wifi_signal
+    name: WLAN-Signal
+    update_interval: 120s
+
+  # ---- Daten aus HA
+  - platform: homeassistant
+    id: ha_co2
+    entity_id: ${e_co2}
+    on_value:
+      - lvgl.label.update:
+          id: lbl_co2
+          text: !lambda 'return std::isnan(x) ? std::string("– ppm") : str_sprintf("%.0f ppm", x);'
+      - lvgl.label.update:
+          id: info_co2
+          text: !lambda 'return std::isnan(x) ? std::string("–") : str_sprintf("%.0f ppm", x);'
+  - platform: homeassistant
+    id: ha_out
+    entity_id: ${e_out}
+    on_value:
+      - lvgl.label.update:
+          id: lbl_out
+          text: !lambda 'return std::isnan(x) ? std::string("– °C") : str_sprintf("%.1f °C", x);'
+      - lvgl.label.update:
+          id: info_out
+          text: !lambda 'return std::isnan(x) ? std::string("–") : str_sprintf("%.1f °C", x);'
+  - platform: homeassistant
+    id: ha_temp
+    entity_id: ${e_temp}
+    on_value:
+      - lvgl.label.update:
+          id: info_temp
+          text: !lambda 'return std::isnan(x) ? std::string("–") : str_sprintf("%.1f °C", x);'
+  - platform: homeassistant
+    id: ha_hum
+    entity_id: ${e_hum}
+    on_value:
+      - lvgl.label.update:
+          id: info_hum
+          text: !lambda 'return std::isnan(x) ? std::string("–") : str_sprintf("%.0f %%", x);'
+  - platform: homeassistant
+    id: ha_pm25
+    entity_id: ${e_pm25}
+    on_value:
+      - lvgl.label.update:
+          id: info_pm25
+          text: !lambda 'return std::isnan(x) ? std::string("–") : str_sprintf("%.0f µg/m³", x);'
+  - platform: homeassistant
+    id: ha_desk_power
+    entity_id: ${e_desk_power}
+    on_value:
+      - lvgl.label.update:
+          id: info_desk
+          text: !lambda 'return std::isnan(x) ? std::string("–") : str_sprintf("%.0f W", x);'
+  - platform: homeassistant
+    id: ha_server_power
+    entity_id: ${e_server_power}
+    on_value:
+      - lvgl.label.update:
+          id: info_server
+          text: !lambda 'return std::isnan(x) ? std::string("–") : str_sprintf("%.0f W", x);'
+
+text_sensor:
+  - platform: homeassistant
+    id: ha_mood
+    entity_id: ${e_mood}
+    on_value:
+      - lambda: id(buddy).set_mood(x);
+      - if:
+          condition:
+            lambda: return x == "schlaeft";
+          then:
+            - light.turn_on:
+                id: backlight
+                brightness: 12%
+          else:
+            - light.turn_on:
+                id: backlight
+                brightness: 85%
+  - platform: homeassistant
+    id: ha_spruch
+    entity_id: ${e_mood}
+    attribute: spruch
+    on_value:
+      - lvgl.label.update:
+          id: bubble
+          text: !lambda return x;
+  - platform: homeassistant
+    id: ha_wetter
+    entity_id: ${e_mood}
+    attribute: wetter
+    on_value:
+      - lvgl.label.update:
+          id: lbl_wx
+          text: !lambda return x;
+      - lvgl.label.update:
+          id: info_wx
+          text: !lambda return x;
+
+interval:
+  - interval: 5s
+    then:
+      - lvgl.label.update:
+          id: lbl_time
+          text: !lambda |-
+            auto t = id(ha_time).now();
+            if (!t.is_valid()) return std::string("--:--");
+            return t.strftime("%H:%M");
+
+# ---------------------------------------------------------------- Anzeige
+
+desk_buddy_face:
+  id: buddy
+
+font:
+  - file: "gfonts://Roboto"
+    id: font_s
+    size: 18
+  - file: "gfonts://Roboto"
+    id: font_m
+    size: 24
+  - file: "gfonts://Roboto@700"
+    id: font_l
+    size: 40
+
+lvgl:
+  displays: [lcd]
+  touchscreens: [touch]
+  rotation: 90 # Querformat 480x320; Gesicht steht falsch herum? -> 270
+  buffer_size: 25%
+  bg_color: ${c_bg}
+  text_color: ${c_text}
+  text_font: font_s
+  style_definitions:
+    - id: info_key
+      text_color: ${c_dim}
+      text_font: font_s
+    - id: info_val
+      text_color: ${c_text}
+      text_font: font_m
+  pages:
+    # ---- Seite 1: Gesicht + Infoleiste
+    - id: page_face
+      bg_color: ${c_bg}
+      scrollable: false
+      widgets:
+        - obj:
+            id: face_area
+            x: 0
+            y: 0
+            width: 480
+            height: 250
+            pad_all: 0
+            radius: 0
+            border_width: 0
+            bg_color: ${c_bg}
+            scrollable: false
+            on_short_click:
+              - lambda: id(buddy).flash_mood("ueberrascht", 2000);
+              - homeassistant.event:
+                  event: esphome.desk_buddy_tap
+                  data:
+                    stimmung: !lambda return id(buddy).get_mood();
+            on_long_press:
+              - lvgl.page.show: page_info
+        - label:
+            id: bubble
+            align: top_mid
+            y: 4
+            text: ""
+            text_font: font_s
+            text_color: ${c_text}
+        - obj:
+            x: 0
+            y: 250
+            width: 480
+            height: 70
+            radius: 0
+            pad_left: 12
+            pad_right: 12
+            pad_top: 0
+            pad_bottom: 0
+            bg_color: ${c_bar}
+            border_width: 2
+            border_side: top
+            border_color: ${c_accent}
+            scrollable: false
+            layout:
+              type: flex
+              flex_flow: row
+              flex_align_main: space_between
+              flex_align_cross: center
+              flex_align_track: center
+            widgets:
+              - label:
+                  id: lbl_time
+                  text: "--:--"
+                  text_font: font_l
+                  text_color: ${c_accent}
+              - label:
+                  id: lbl_out
+                  text: "– °C"
+                  text_font: font_m
+              - label:
+                  id: lbl_co2
+                  text: "– ppm"
+                  text_font: font_m
+              - label:
+                  id: lbl_wx
+                  text: ""
+                  text_font: font_s
+                  text_color: ${c_dim}
+
+    # ---- Seite 2: mehr Daten (langer Druck aufs Gesicht, Tippen zurück)
+    - id: page_info
+      bg_color: ${c_bar}
+      scrollable: false
+      widgets:
+        - obj:
+            width: 480
+            height: 320
+            radius: 0
+            border_width: 0
+            pad_all: 14
+            bg_opa: transp
+            scrollable: false
+            on_short_click:
+              - lvgl.page.show: page_face
+            layout:
+              type: grid
+              grid_columns: [fr(1), fr(1)]
+              grid_rows: [content, content, content, content, content, content, content, content]
+              pad_row: 4
+              pad_column: 12
+            widgets:
+              - label: {text: "Büro Temperatur", styles: info_key, grid_cell_column_pos: 0, grid_cell_row_pos: 0}
+              - label: {id: info_temp, text: "–", styles: info_val, grid_cell_column_pos: 0, grid_cell_row_pos: 1}
+              - label: {text: "Büro Luftfeuchte", styles: info_key, grid_cell_column_pos: 1, grid_cell_row_pos: 0}
+              - label: {id: info_hum, text: "–", styles: info_val, grid_cell_column_pos: 1, grid_cell_row_pos: 1}
+              - label: {text: "CO₂ Büro", styles: info_key, grid_cell_column_pos: 0, grid_cell_row_pos: 2}
+              - label: {id: info_co2, text: "–", styles: info_val, grid_cell_column_pos: 0, grid_cell_row_pos: 3}
+              - label: {text: "Feinstaub PM2.5", styles: info_key, grid_cell_column_pos: 1, grid_cell_row_pos: 2}
+              - label: {id: info_pm25, text: "–", styles: info_val, grid_cell_column_pos: 1, grid_cell_row_pos: 3}
+              - label: {text: "Außen", styles: info_key, grid_cell_column_pos: 0, grid_cell_row_pos: 4}
+              - label: {id: info_out, text: "–", styles: info_val, grid_cell_column_pos: 0, grid_cell_row_pos: 5}
+              - label: {text: "Wetter", styles: info_key, grid_cell_column_pos: 1, grid_cell_row_pos: 4}
+              - label: {id: info_wx, text: "–", styles: info_val, grid_cell_column_pos: 1, grid_cell_row_pos: 5}
+              - label: {text: "Schreibtisch", styles: info_key, grid_cell_column_pos: 0, grid_cell_row_pos: 6}
+              - label: {id: info_desk, text: "–", styles: info_val, grid_cell_column_pos: 0, grid_cell_row_pos: 7}
+              - label: {text: "Server", styles: info_key, grid_cell_column_pos: 1, grid_cell_row_pos: 6}
+              - label: {id: info_server, text: "–", styles: info_val, grid_cell_column_pos: 1, grid_cell_row_pos: 7}

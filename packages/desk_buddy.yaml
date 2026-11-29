@@ -1,0 +1,90 @@
+# Desk Buddy – Stimmung für das Gesicht auf dem Freenove-Display (esphome/desk-buddy.yaml)
+#
+# Stand: v1 (2026-11-29), vorbereitet, noch nicht eingespielt.
+# Doku:  docs/desk_buddy.md
+#
+# Liefert:
+#   sensor.desk_buddy_stimmung          Zustand = Ausdruck, den das Display zeigt
+#     Attribut spruch                   Text in der Sprechblase oben
+#     Attribut wetter                   Wetter auf Deutsch für die Infoleiste
+#   input_select.desk_buddy_stimmung_test   "Automatik" oder ein fester Ausdruck (zum Ausprobieren)
+#
+# Ausdrücke (müssen zu MOODS in esphome/components/desk_buddy_face passen):
+#   entspannt, froehlich, muede, schlaeft, genervt, lueften, frierend, schwitzen, ueberrascht
+#
+# Einspielen: Datei nach /config/packages/desk_buddy.yaml kopieren, YAML-Konfiguration
+# prüfen, dann "Template-Entitäten" und "Eingabe-Auswahl" neu laden (oder HA neu starten).
+
+input_select:
+  desk_buddy_stimmung_test:
+    name: Desk Buddy Stimmung (Test)
+    icon: mdi:emoticon-cool-outline
+    options:
+      - Automatik
+      - entspannt
+      - froehlich
+      - muede
+      - schlaeft
+      - genervt
+      - lueften
+      - frierend
+      - schwitzen
+      - ueberrascht
+    initial: Automatik
+
+template:
+  - trigger:
+      - trigger: time_pattern
+        minutes: "/1"
+      - trigger: homeassistant
+        event: start
+      - trigger: state
+        entity_id:
+          - input_select.desk_buddy_stimmung_test
+          - sensor.buro_buero_luftguetesensor_kohlendioxid
+          - sensor.buro_buero_luftguetesensor_temperatur
+          - weather.forecast_home
+    variables:
+      test: "{{ states('input_select.desk_buddy_stimmung_test') }}"
+      co2: "{{ states('sensor.buro_buero_luftguetesensor_kohlendioxid') | float(0) }}"
+      temp: "{{ states('sensor.buro_buero_luftguetesensor_temperatur') | float(21) }}"
+      wx: "{{ states('weather.forecast_home') }}"
+      stimmung: >
+        {% set h = now().hour %}
+        {% if test not in ['Automatik', 'unknown', 'unavailable'] %}{{ test }}
+        {% elif h >= 23 or h < 6 %}schlaeft
+        {% elif co2 >= 1400 %}lueften
+        {% elif co2 >= 1000 %}genervt
+        {% elif temp < 18 %}frierend
+        {% elif temp > 26 %}schwitzen
+        {% elif h >= 21 or h < 7 %}muede
+        {% elif wx in ['sunny', 'clear-night'] or now().weekday() >= 5 %}froehlich
+        {% else %}entspannt{% endif %}
+    sensor:
+      - name: Desk Buddy Stimmung
+        unique_id: desk_buddy_stimmung
+        icon: mdi:robot-happy-outline
+        state: "{{ stimmung | trim }}"
+        attributes:
+          spruch: >
+            {% set texte = {
+              'schlaeft': 'Zzz …',
+              'muede': 'Langsam Feierabend?',
+              'lueften': 'Fenster auf! ' ~ (co2 | round(0) | int) ~ ' ppm',
+              'genervt': 'Luft wird dick … ' ~ (co2 | round(0) | int) ~ ' ppm',
+              'frierend': 'Brrr, nur ' ~ (temp | round(1)) ~ ' °C',
+              'schwitzen': 'Puh, ' ~ (temp | round(1)) ~ ' °C!',
+              'froehlich': 'Alles bestens!',
+              'ueberrascht': 'Oh!',
+              'entspannt': ''
+            } %}
+            {{ texte.get(stimmung | trim, '') }}
+          wetter: >
+            {% set map = {
+              'clear-night': 'klar', 'cloudy': 'bewölkt', 'exceptional': 'Unwetter',
+              'fog': 'Nebel', 'hail': 'Hagel', 'lightning': 'Gewitter',
+              'lightning-rainy': 'Gewitter', 'partlycloudy': 'heiter', 'pouring': 'Starkregen',
+              'rainy': 'Regen', 'snowy': 'Schnee', 'snowy-rainy': 'Schneeregen',
+              'sunny': 'sonnig', 'windy': 'windig', 'windy-variant': 'windig'
+            } %}
+            {{ map.get(wx, '–') }}
