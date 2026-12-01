@@ -16,7 +16,7 @@ substitutions:
   friendly_name: Desk Buddy
   # Bei jeder Änderung hochzählen: steht beim Start unten im Display, auf der
   # Infoseite und in HA als Firmware-Version des Geräts.
-  fw_version: "1.5"
+  fw_version: "1.6"
   # Neonplan-Farben aus dem Dashboard-Theme
   c_bg: "0x000000"
   c_bar: "0x0D1628"
@@ -24,10 +24,10 @@ substitutions:
   c_text: "0xE6F7FF"
   c_dim: "0x7A8CA8"
   # Entitäten in HA
-  e_co2: sensor.buro_buero_luftguetesensor_kohlendioxid
-  e_temp: sensor.buro_buero_luftguetesensor_temperatur
-  e_hum: sensor.buro_buero_luftguetesensor_luftfeuchtigkeit
-  e_pm25: sensor.buro_buero_luftguetesensor_pm25
+  e_co2: sensor.buro_buro_luftgutesensor_kohlendioxid
+  e_temp: sensor.buro_buro_luftgutesensor_temperatur
+  e_hum: sensor.buro_buro_luftgutesensor_luftfeuchtigkeit
+  e_pm25: sensor.buro_buro_luftgutesensor_pm25
   e_out: sensor.ws2350_v2_38_outdoor_temperature
   e_mood: sensor.desk_buddy_stimmung
   e_weather: weather.forecast_home

@@ -174,6 +174,7 @@ display:
 | 1.3 | 2026-11-29 | Firmware-Anzeige (Start, Infoseite, HA), Components bei jedem Build frisch, Builder-Stub |
 | 1.4 | 2026-11-29 | Sprechblase oben entfernt, Gesichtsfarbe per `input_select.desk_buddy_farbe` (fest oder „Nach Gefühl“), Infoleiste mit mehr Kontrast (schwarz, Werte weiß, fett, größer) |
 | 1.5 | 2026-11-29 | Infoleiste dreizeilig: Uhrzeit / innen Temperatur + Luftfeuchte / außen Wetter-Icon (MDI), Temperatur, Wetter. Dezimalkomma. CO₂ nur noch auf der Infoseite und über die Gesichtsfarbe |
+| 1.6 | 2026-12-01 | CO₂, Temperatur, Luftfeuchte und PM2.5 aus dem neuen Büro-ALPSTUGA per Matter (`sensor.buro_buro_luftgutesensor_*`), Package angepasst |
 
 ## Ideen für später
 
