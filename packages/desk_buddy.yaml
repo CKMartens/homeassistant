@@ -1,6 +1,6 @@
 # Desk Buddy – Stimmung für das Gesicht auf dem Freenove-Display (esphome/desk-buddy.yaml)
 #
-# Stand: v1 (2026-11-29), vorbereitet, noch nicht eingespielt.
+# Stand: v1.6 (2026-12-01), live in HA. Sensoren vom Büro-ALPSTUGA per Matter (sensor.buro_buro_luftgutesensor_*).
 # Doku:  docs/desk_buddy.md
 #
 # Liefert:
