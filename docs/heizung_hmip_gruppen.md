@@ -61,12 +61,12 @@ Eine Einstellung am Wandthermostat gilt bis zum nächsten Programmlauf von Flex 
 ## Bad (2026-12-02)
 
 - Statt WTH-2 ein **HmIP-WTH-3**. Für die Gruppe verhält er sich wie der WTH-2 (Sollwert, Drehrad, Boost, Ist-Temperatur und Feuchte). Laut eQ-3-Vergleich kann nur der WTH-2 Stand-alone ohne Zentrale laufen, das spielt mit OpenCCU keine Rolle. Die OpenCCU zeigte beide Geräte zuerst unter „Reparaturen“ als unbekannt; nach dem Übernehmen in HA waren sie normal da.
-- Die Integration legte dabei einen neuen Bereich **„Badezimmer“** an (Raumname aus der OpenCCU). Geräte und Gruppe in HA auf den Bereich **Bad** umgehängt.
+- Die Integration legte dabei einen neuen Bereich **„Badezimmer“** an (Raumname aus der OpenCCU). Geräte und Gruppe in HA auf den Bereich **Bad** umgehängt. Den leeren Bereich „Badezimmer“ danach gelöscht.
 - Die Gruppen-Entität heißt hier `climate.heizgruppe_bad` (ohne `_int000000x`). Direkt nach dem Anlegen stand sie auf `unknown` (`value_state: not valid`), nach dem ersten Lauf von Flex Plus kamen Werte.
 - Flex Plus: `climate_entity` auf die Gruppe, `descale_activ: false`, `window_activ: false`.
 - Der Lüfter (`automation.bad_lufter_nach_prasenz_und_feuchte`) nimmt jetzt die Feuchte vom WTH-3, der alte HmIP-STHD ist abgebaut.
 - `automation.nachtmodus_aktivieren` setzt das Bad nicht mehr auf 18 °C (Nachtabsenkung macht Flex Plus).
-- tado im Bad: Ventil VA0473239040 und Zone „Bad“ in HA deaktiviert (wie Schlafzimmer/Büro), nicht gelöscht.
+- tado im Bad: Ventil VA0473239040 und Zone „Bad“ in HA deaktiviert (wie Schlafzimmer/Büro), nicht gelöscht. Verwaiste Statistiken (STHD Bad, tado Bad, alter Büro-Luftgütesensor) per `recorder/clear_statistics` gelöscht.
 
 ## Geplant
 
