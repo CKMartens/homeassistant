@@ -80,3 +80,12 @@ Eine Einstellung am Wandthermostat gilt bis zum nächsten Programmlauf von Flex 
 - tado: Ventile VA2728462080 (Küche), VA1978359552 (Essbereich) und die Zonen Küche und Wohnzimmer in HA deaktiviert.
 - Bereiche „Wohnzimmer“/„Esszimmer“ danach gelöscht, verwaiste Statistiken (tado Küche/Wohnzimmer, alter Funk-Wandthermostat) gelöscht.
 - Der alte BidCos-Funk-Wandthermostat Wohnbereich ist abgelernt. Er war Temperaturfühler in `automation.fensteruberwachung_wohnbereich` und in den CCAs `automation.jalousie_essbereich` und `automation.jalousie_terassentur` (Beschattung ab 24 °C). Alle drei nehmen jetzt `sensor.wohnzimmer_essbereich_wandthermostat_temperatur` vom WTH-3.
+
+## tado entfernt (2026-12-02)
+
+- Carsten hat alle Geräte aus der tado-App gelöscht. Danach wurde die tado-Integration (Eintrag „Casa Martens“) in HA gelöscht, damit sind alle tado-Geräte und -Entitäten weg.
+- Der ignorierte HomeKit-Fund der tado-Bridge bleibt stehen, er verhindert nur, dass HA die Bridge erneut anbietet.
+- Test Dashboard: Raumkarten und Mushroom-Klimakarten zeigen jetzt die Heizgruppen statt `climate.bad`, `climate.kuche`, `climate.wohnzimmer`, `climate.schlafzimmer`, `climate.buro`. Das Haupt-Dashboard hatte keine Klima-Karten.
+- Noch auf tado-Entitäten verweisen nur deaktivierte Altlasten: `automation.heizplan_kuche`, `automation.heizplan_essbereich` und die AHC-Automationen `heizungssteuerung_*` / `heizung_wohnbereich`.
+- Verwaiste Statistiken der tado-Home-Sensoren (Solarprozentsatz, Außentemperatur) gelöscht.
+- Neonplan3D: Die Zuordnung der Thermostate im 3D-Plan steckt in der Integration selbst und ist per ha-mcp nicht lesbar. Sie muss im Neonplan-Editor auf die `climate.heizgruppe_*` umgestellt werden.
