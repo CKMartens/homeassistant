@@ -72,6 +72,7 @@ Eine Einstellung am Wandthermostat gilt bis zum nächsten Programmlauf von Flex 
 ## Küche + Ess-/Wohnbereich (2026-12-02)
 
 - Ein offener Raum, deshalb **eine** Gruppe „Heizgruppe Küche & Wohnbereich“ mit 2× eTRV-2 und **einem** HmIP-WTH-3 am Raumteiler. HmIP-STHD in der Küche nur als Kontrollfühler.
+- Kontrollfühler Küche ist der alte HmIP-STHD aus dem Bad (000E9A4995C512), **nicht** in der Heizgruppe. Nach dem Neu-Anlernen kam er mit den alten Bad-entity_ids zurück; umbenannt auf `sensor.kuche_temperatursensor_temperatur`, `sensor.kuche_temperatursensor_rel_luftfeuchte`, `climate.kuche_temperatursensor` (nicht steuern, nur messen), Bereich Küche.
 - Neue Automation `automation.heizplan_kuche_wohnbereich` mit `schedule.heizplan_kuche` (war identisch mit `schedule.heizplan_essbereich`), Komfort 21 °C, ECO 18 °C, Abwesend 15 °C, `descale_activ: false`.
 - Die alten `automation.heizplan_kuche` und `automation.heizplan_essbereich` sind **deaktiviert**, nicht gelöscht.
 - Fenster: vorerst `window_activ: true` mit Küchenfenster, Terrassentür, Wohnzimmerfenster und Haustür, wie in den alten tado-Plänen. Sind die Kontakte in der OpenCCU-Gruppe, kann das wie bei Schlafzimmer/Büro auf `false` (die Haustür müsste dafür mit in die Gruppe).
