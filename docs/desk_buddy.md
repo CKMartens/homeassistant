@@ -176,9 +176,37 @@ display:
 | 1.5 | 2026-11-29 | Infoleiste dreizeilig: Uhrzeit / innen Temperatur + Luftfeuchte / außen Wetter-Icon (MDI), Temperatur, Wetter. Dezimalkomma. CO₂ nur noch auf der Infoseite und über die Gesichtsfarbe |
 | 1.6 | 2026-12-01 | CO₂, Temperatur, Luftfeuchte und PM2.5 aus dem neuen Büro-ALPSTUGA per Matter (`sensor.buro_buro_luftgutesensor_*`), Package angepasst |
 
+## Plan v2 (Weihnachtsurlaub 2026)
+
+Mit Carsten am 2026-12-02 abgestimmt, Start im Weihnachtsurlaub. Reihenfolge: erst Touch-Gesten und Geräusch-Reaktion (reine Firmware, keine neue Hardware), Sprachbefehle danach.
+
+### 1. Touch-Gesten
+
+| Geste | Reaktion |
+|---|---|
+| 1× tippen | „Aua!“: kurz beleidigt/genervt, Augen zusammenkneifen. Wartet ~0,3 s, ob ein zweiter Tipp kommt |
+| 2× tippen | Infoseite öffnen/schließen |
+| Langsam übers Display streichen | Streicheln: Augen genießerisch zu, danach fröhlich |
+| Lange drücken | wie bisher bzw. neu belegen |
+
+Umsetzung: LVGL-Events auf `face_area` (`on_click` mit Zähler + Timer für Doppeltipp, `on_pressing` mit Bewegungsstrecke/-tempo für Streicheln; schnelles Wischen ≠ Streicheln). Touch-Polling ggf. von 50 auf 20–30 ms. Jede Geste zusätzlich als HA-Event (`esphome.desk_buddy_tap`, `…_double_tap`, `…_pet`).
+
+### 2. Geräusch-Reaktion
+
+- Mikro am ES8311 (I2S DIN GPIO16, MCLK 17, BCLK 18, WS 21), in ESPHome `i2s_audio` + `microphone` + `sound_level`-Sensor (Peak/RMS in dB)
+- Laut und plötzlich (Peak deutlich über gleitendem Grundpegel) -> erschrecken: große Augen, kurzes Zusammenzucken, dann zurück zur Laune
+- Grobe Unterscheidung per Heuristik: einzelner scharfer Peak = eher Tür/Knall, mehrere kurze Stöße in ~1 s = eher Husten („Gesundheit!“-Blick). Kein echter Klassifikator
+- Schwellen als `number`-Entitäten in HA einstellbar, Schalter „Geräusch-Reaktion“ (z. B. nachts aus)
+- **Blickrichtung:** Das Board hat nur ein Mikro (ES8311 mono), Richtung ist damit nicht messbar. Stattdessen: einstellbare feste Richtung (z. B. zur Bürotür) oder Auslöser aus HA (Türkontakt/Bewegungsmelder im Büro) -> `look()` in diese Richtung
+
+### 3. Später: Sprachbefehle
+
+- `micro_wake_word` + `voice_assistant` (HA Assist), Lautsprecher über ES8311 + Verstärker (Enable GPIO1)
+- Gesicht zeigt Zuhören / Nachdenken / Sprechen
+- Mikro wird dann zwischen Wake-Word und `sound_level` geteilt, vorher prüfen, ob beides parallel läuft
+
 ## Ideen für später
 
 - Sounds über den ES8311 (`i2s_audio` + `speaker`), z. B. ein „Pling“ beim Lüften
-- Mit Mikro und Lautsprecher als **Voice-Assist-Satellit**, Gesicht zeigt Zuhören/Sprechen
-- Wetter-Icons (MDI-Font), Kalender-Termine, Karl-Status, Ladestand der Autos
+- Kalender-Termine, Karl-Status, Ladestand der Autos
 - Status-LED passend zur Stimmung
