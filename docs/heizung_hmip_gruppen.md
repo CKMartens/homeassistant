@@ -1,6 +1,6 @@
 # Heizung: HmIP-Wandthermostat + HmIP-eTRV-2 als Heizungsgruppe
 
-Stand 2026-12-02, live in Schlafzimmer, Büro (seit 2026-10-15) und Bad (seit 2026-12-02).
+Stand 2026-12-02, live in Schlafzimmer, Büro (seit 2026-10-15), Bad und Küche/Wohnbereich (seit 2026-12-02). Damit ist tado komplett abgelöst.
 YAML: [`packages/heizung_hmip_gruppen.yaml`](../packages/heizung_hmip_gruppen.yaml),
 Blueprint: [`blueprints/automation/heizplan_flex_plus.yaml`](../blueprints/automation/heizplan_flex_plus.yaml) (ab v1.4-plus)
 
@@ -23,6 +23,7 @@ Eine Einstellung am Wandthermostat gilt bis zum nächsten Programmlauf von Flex 
 | Schlafzimmer | `climate.heizgruppe_schlafzimmer_int0000007` | HmIP-WTH-2, HmIP-eTRV-2, 2 Drehgriffkontakte | `automation.heizplan_schlafzimmer` |
 | Büro | `climate.heizgruppe_buro_int0000006` | HmIP-WTH-2, HmIP-eTRV-2, 1 Drehgriffkontakt | `automation.heizplan_buro` |
 | Bad | `climate.heizgruppe_bad` (INT0000008) | HmIP-WTH-3 (005E25A99E93FF), HmIP-eTRV-2 (003965A9944AAE), kein Fensterkontakt (Bad ist fensterlos) | `automation.heizplan_bad` |
+| Küche + Ess-/Wohnbereich (ein offener Raum) | `climate.heizgruppe_kuche_wohnbereich` (INT0000009) | HmIP-WTH-3 Essbereich/Raumteiler (005E25A99E93EB), HmIP-eTRV-2 Essbereich (003965A9947EAA), HmIP-eTRV-2 Küche (003965A99445E4) | `automation.heizplan_kuche_wohnbereich` |
 
 ## Einstellungen in der OpenCCU (je Gruppe)
 
@@ -65,9 +66,14 @@ Eine Einstellung am Wandthermostat gilt bis zum nächsten Programmlauf von Flex 
 - Die Gruppen-Entität heißt hier `climate.heizgruppe_bad` (ohne `_int000000x`). Direkt nach dem Anlegen stand sie auf `unknown` (`value_state: not valid`), nach dem ersten Lauf von Flex Plus kamen Werte.
 - Flex Plus: `climate_entity` auf die Gruppe, `descale_activ: false`, `window_activ: false`.
 - Der Lüfter (`automation.bad_lufter_nach_prasenz_und_feuchte`) nimmt jetzt die Feuchte vom WTH-3, der alte HmIP-STHD ist abgebaut.
-- `automation.nachtmodus_aktivieren` setzt das Bad nicht mehr auf 18 °C (Nachtabsenkung macht Flex Plus).
+- `automation.nachtmodus_aktivieren` setzt das Bad nicht mehr auf 18 °C (Nachtabsenkung macht Flex Plus). Seit dem Umbau Küche/Wohnbereich setzt der Nachtmodus gar keine Heizung mehr.
 - tado im Bad: Ventil VA0473239040 und Zone „Bad“ in HA deaktiviert (wie Schlafzimmer/Büro), nicht gelöscht. Verwaiste Statistiken (STHD Bad, tado Bad, alter Büro-Luftgütesensor) per `recorder/clear_statistics` gelöscht.
 
-## Geplant
+## Küche + Ess-/Wohnbereich (2026-12-02)
 
-- Küche + Ess-/Wohnbereich (ein Raum mit Raumteiler): eine Gruppe mit 2× eTRV-2 und **einem** WTH-2 am Raumteiler, ein Flex Plus für den ganzen Raum, HmIP-STHD in der Küche nur als Kontrollfühler.
+- Ein offener Raum, deshalb **eine** Gruppe „Heizgruppe Küche & Wohnbereich“ mit 2× eTRV-2 und **einem** HmIP-WTH-3 am Raumteiler. HmIP-STHD in der Küche nur als Kontrollfühler.
+- Neue Automation `automation.heizplan_kuche_wohnbereich` mit `schedule.heizplan_kuche` (war identisch mit `schedule.heizplan_essbereich`), Komfort 21 °C, ECO 18 °C, Abwesend 15 °C, `descale_activ: false`.
+- Die alten `automation.heizplan_kuche` und `automation.heizplan_essbereich` sind **deaktiviert**, nicht gelöscht.
+- Fenster: vorerst `window_activ: true` mit Küchenfenster, Terrassentür, Wohnzimmerfenster und Haustür, wie in den alten tado-Plänen. Sind die Kontakte in der OpenCCU-Gruppe, kann das wie bei Schlafzimmer/Büro auf `false` (die Haustür müsste dafür mit in die Gruppe).
+- Die Integration legte wieder eigene Bereiche an („Wohnzimmer“ `wohnzimmer_2`, „Esszimmer“); Geräte und Gruppe in HA auf **Essbereich** bzw. **Küche** umgehängt.
+- tado: Ventile VA2728462080 (Küche), VA1978359552 (Essbereich) und die Zonen Küche und Wohnzimmer in HA deaktiviert.
