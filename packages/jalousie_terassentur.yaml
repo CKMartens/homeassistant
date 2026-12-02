@@ -62,7 +62,7 @@ use_blueprint:
     shading_azimuth_start: 50
     shading_azimuth_end: 190
     shading_elevation_min: 30
-    shading_temperatur_sensor1: sensor.funk_wandthermostat_wohnbereich_klima_wohnzimmer_temperatur
+    shading_temperatur_sensor1: sensor.wohnzimmer_essbereich_wandthermostat_temperatur  # HmIP-WTH-3 seit 2026-12-02
     shading_min_temperatur1: 24
     # Manuelle Übersteuerung
     ignore_after_manual_config:

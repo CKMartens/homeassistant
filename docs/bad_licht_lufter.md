@@ -16,11 +16,11 @@ YAML: [`packages/bad_licht_lufter.yaml`](../packages/bad_licht_lufter.yaml)
 | Badezimmer Präsenzmelder | HmIP-SPI (000C2409913F04) | `binary_sensor.badezimmer_badezimmer_prasenzmelder_anwesenheit` (Kanal 1) | Anwesenheit |
 | Wandtaster 2fach Badezimmer | HmIP-BS2 (003164098DFFBC) | `switch.homematic_ip_wandtaster_2fach_badezimmer_ch4` | Badezimmerlicht |
 | | | `switch.homematic_ip_wandtaster_2fach_badezimmer_ch8` | Badezimmerlüfter |
-| Temperatursensor Bad | HmIP-STHD | `sensor.homematic_ip_temperatursensor_bad_klima_bad_rel_luftfeuchte` | Luftfeuchte (ganze %) |
+| Bad Wandthermostat | HmIP-WTH-3 (005E25A99E93FF) | `sensor.badezimmer_bad_wandthermostat_rel_luftfeuchte` | Luftfeuchte (ganze %), seit 2026-12-02 |
 
 Kanäle des HmIP-BS2: 1 und 2 sind die Tasten, 3 und 7 nur die Statusanzeige (`binary_sensor.…_ch3/_ch7`), 4 und 8 die echten Schaltkanäle, 5/6 und 9/10 die virtuellen Kanäle dazu. Direktverknüpfungen gehen immer auf **Kanal 4 bzw. 8**.
 
-Der tado-Wert `sensor.bad_luftfeuchtigkeit` sitzt im Heizkörperventil und liegt meist 2–3 % unter dem STHD, deshalb nimmt die Automation den STHD.
+Der tado-Wert `sensor.bad_luftfeuchtigkeit` sitzt im Heizkörperventil und liegt meist 2–3 % unter dem STHD, deshalb nahm die Automation bis 2026-12-02 den HmIP-STHD (`sensor.homematic_ip_temperatursensor_bad_klima_bad_rel_luftfeuchte`). Der STHD ist abgebaut; seit dem Umbau der Badheizung misst der HmIP-WTH-3 die Feuchte. Die Schwellen 72/67 % stammen noch aus STHD-Messungen und sollten nach ein paar Duschen gegen den WTH-3 geprüft werden.
 
 ## Ablauf
 
