@@ -1,18 +1,20 @@
 # =============================================================================
-# Heizung Schlafzimmer + Büro – Heizplan Flex Plus auf OpenCCU-Heizungsgruppen
-# Stand: 2026-10-15, live in HA (Automationen per ha-mcp angepasst)
+# Heizung Schlafzimmer, Büro, Bad – Heizplan Flex Plus auf OpenCCU-Heizungsgruppen
+# Stand: 2026-12-02, live in HA (Automationen per ha-mcp angepasst)
 #   automation.heizplan_schlafzimmer (id: 1791124313492)
 #   automation.heizplan_buro         (id: 1791125403140)
+#   automation.heizplan_bad          (id: 1791120246827, seit 2026-12-02)
 #
-# Hardware je Raum: HmIP-WTH-2 + HmIP-eTRV-2 als Heizungsgruppe in der OpenCCU
+# Hardware je Raum: HmIP-WTH-2 (Bad: HmIP-WTH-3) + HmIP-eTRV-2 als Heizungsgruppe in der OpenCCU
 # (raspimatic01), in HA über Homematic(IP) Local mit Interface "VirtualDevices":
 #   climate.heizgruppe_schlafzimmer_int0000007
 #   climate.heizgruppe_buro_int0000006
+#   climate.heizgruppe_bad            (INT0000008, ohne Suffix in der entity_id)
 #
 # Nutzung:
 #   a) als Package: Datei nach /config/packages/ legen
 #      (configuration.yaml: homeassistant: packages: !include_dir_named packages)
-#      ACHTUNG: Die beiden Automationen existieren bereits in der UI (gleiche id).
+#      ACHTUNG: Die Automationen existieren bereits in der UI (gleiche id).
 #      Als Package nur laden, wenn die UI-Versionen vorher gelöscht wurden.
 #   b) oder einzeln in die UI kopieren (Automations-Editor -> "In YAML bearbeiten")
 #
@@ -72,3 +74,23 @@ automation:
         descale_activ: false
         descale_weekday: sat
         descale_time: "21:00:00"
+
+  - id: "1791120246827"
+    alias: Heizplan Bad
+    description: >-
+      Steuert die OpenCCU-Heizungsgruppe Bad (HmIP-WTH-3 + HmIP-eTRV-2) nach
+      schedule.heizplan_bad (Komfort/ECO) mit Abwesenheitstemperatur, nur
+      während der Heizsaison. Kein Fensterkontakt im Bad; Boost und Entkalkung
+      macht die Gruppe selbst.
+    use_blueprint:
+      path: CKMartens/heizplan_flex_plus.yaml
+      input:
+        heizsaison: input_boolean.heizperiode_aktiv
+        climate_entity:
+          - climate.heizgruppe_bad
+        schedule_entity: schedule.heizplan_bad
+        eco_temperature: 18
+        home_zone_activ: true
+        home_zone: zone.home
+        descale_activ: false
+        window_activ: false

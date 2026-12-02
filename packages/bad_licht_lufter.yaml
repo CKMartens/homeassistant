@@ -17,8 +17,9 @@
 #   HmIP-BS2  "Homematic IP Wandtaster 2fach Badezimmer" (003164098DFFBC)
 #     switch.homematic_ip_wandtaster_2fach_badezimmer_ch4 = Badezimmerlicht
 #     switch.homematic_ip_wandtaster_2fach_badezimmer_ch8 = Badezimmerlüfter
-#   HmIP-STHD "Homematic IP Temperatursensor Bad"
-#     sensor.homematic_ip_temperatursensor_bad_klima_bad_rel_luftfeuchte
+#   HmIP-WTH-3 "Bad Wandthermostat" (005E25A99E93FF), seit 2026-12-02
+#     sensor.badezimmer_bad_wandthermostat_rel_luftfeuchte
+#     (vorher HmIP-STHD sensor.homematic_ip_temperatursensor_bad_klima_bad_rel_luftfeuchte, abgebaut)
 #
 # Ablauf:
 #   Licht:  Anwesenheit an -> Licht an; Anwesenheit 1 min aus -> Licht aus
@@ -107,11 +108,11 @@ automation:
         for: "00:10:00"
         id: praesenz_aus
       - trigger: numeric_state
-        entity_id: sensor.homematic_ip_temperatursensor_bad_klima_bad_rel_luftfeuchte
+        entity_id: sensor.badezimmer_bad_wandthermostat_rel_luftfeuchte
         above: input_number.bad_lufter_feuchte_ein
         id: feuchte_hoch
       - trigger: numeric_state
-        entity_id: sensor.homematic_ip_temperatursensor_bad_klima_bad_rel_luftfeuchte
+        entity_id: sensor.badezimmer_bad_wandthermostat_rel_luftfeuchte
         below: input_number.bad_lufter_feuchte_aus
         for: "00:02:00"
         id: feuchte_ok
@@ -137,7 +138,7 @@ automation:
               - condition: trigger
                 id: praesenz_aus
               - condition: numeric_state
-                entity_id: sensor.homematic_ip_temperatursensor_bad_klima_bad_rel_luftfeuchte
+                entity_id: sensor.badezimmer_bad_wandthermostat_rel_luftfeuchte
                 below: input_number.bad_lufter_feuchte_aus
             sequence:
               - action: switch.turn_off
