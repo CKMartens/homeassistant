@@ -77,3 +77,5 @@ Eine Einstellung am Wandthermostat gilt bis zum nächsten Programmlauf von Flex 
 - Fenster: vorerst `window_activ: true` mit Küchenfenster, Terrassentür, Wohnzimmerfenster und Haustür, wie in den alten tado-Plänen. Sind die Kontakte in der OpenCCU-Gruppe, kann das wie bei Schlafzimmer/Büro auf `false` (die Haustür müsste dafür mit in die Gruppe).
 - Die Integration legte wieder eigene Bereiche an („Wohnzimmer“ `wohnzimmer_2`, „Esszimmer“); Geräte und Gruppe in HA auf **Essbereich** bzw. **Küche** umgehängt.
 - tado: Ventile VA2728462080 (Küche), VA1978359552 (Essbereich) und die Zonen Küche und Wohnzimmer in HA deaktiviert.
+- Bereiche „Wohnzimmer“/„Esszimmer“ danach gelöscht, verwaiste Statistiken (tado Küche/Wohnzimmer, alter Funk-Wandthermostat) gelöscht.
+- Der alte BidCos-Funk-Wandthermostat Wohnbereich ist abgelernt. Er war Temperaturfühler in `automation.fensteruberwachung_wohnbereich` und in den CCAs `automation.jalousie_essbereich` und `automation.jalousie_terassentur` (Beschattung ab 24 °C). Alle drei nehmen jetzt `sensor.wohnzimmer_essbereich_wandthermostat_temperatur` vom WTH-3.
