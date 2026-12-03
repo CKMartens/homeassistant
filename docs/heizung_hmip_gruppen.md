@@ -75,11 +75,20 @@ Eine Einstellung am Wandthermostat gilt bis zum nächsten Programmlauf von Flex 
 - Kontrollfühler Küche ist der alte HmIP-STHD aus dem Bad (000E9A4995C512), **nicht** in der Heizgruppe. Nach dem Neu-Anlernen kam er mit den alten Bad-entity_ids zurück; umbenannt auf `sensor.kuche_temperatursensor_temperatur`, `sensor.kuche_temperatursensor_rel_luftfeuchte`, `climate.kuche_temperatursensor` (nicht steuern, nur messen), Bereich Küche.
 - Neue Automation `automation.heizplan_kuche_wohnbereich` mit `schedule.heizplan_kuche` (war identisch mit `schedule.heizplan_essbereich`), Komfort 21 °C, ECO 18 °C, Abwesend 15 °C, `descale_activ: false`.
 - Die alten `automation.heizplan_kuche` und `automation.heizplan_essbereich` sind **deaktiviert**, nicht gelöscht.
-- Fenster: vorerst `window_activ: true` mit Küchenfenster, Terrassentür, Wohnzimmerfenster und Haustür, wie in den alten tado-Plänen. Sind die Kontakte in der OpenCCU-Gruppe, kann das wie bei Schlafzimmer/Büro auf `false` (die Haustür müsste dafür mit in die Gruppe).
+- Fenster: zuerst `window_activ: true` mit Küchenfenster, Terrassentür, Wohnzimmerfenster und Haustür, wie in den alten tado-Plänen. Seit 2026-12-03 `false`, siehe unten.
 - Die Integration legte wieder eigene Bereiche an („Wohnzimmer“ `wohnzimmer_2`, „Esszimmer“); Geräte und Gruppe in HA auf **Essbereich** bzw. **Küche** umgehängt.
 - tado: Ventile VA2728462080 (Küche), VA1978359552 (Essbereich) und die Zonen Küche und Wohnzimmer in HA deaktiviert.
 - Bereiche „Wohnzimmer“/„Esszimmer“ danach gelöscht, verwaiste Statistiken (tado Küche/Wohnzimmer, alter Funk-Wandthermostat) gelöscht.
 - Der alte BidCos-Funk-Wandthermostat Wohnbereich ist abgelernt. Er war Temperaturfühler in `automation.fensteruberwachung_wohnbereich` und in den CCAs `automation.jalousie_essbereich` und `automation.jalousie_terassentur` (Beschattung ab 24 °C). Alle drei nehmen jetzt `sensor.wohnzimmer_essbereich_wandthermostat_temperatur` vom WTH-3.
+
+## Küche + Ess-/Wohnbereich: Gruppe hing auf „Fenster offen“ (2026-12-03)
+
+- Symptom: Gruppe heizte seit der Anlage am 2.12. praktisch nicht. Jeder Sollwert (Flex Plus 21 °C oder manuell) sprang nach 2–30 s auf 12 °C zurück, Raum bei ca. 19,3 °C.
+- Ursache: Gruppe, WTH-3 und beide eTRV-2 meldeten `WINDOW_STATE = 1` und hielten `TEMPERATURE_WINDOW_OPEN` (12 °C). Mit in der Gruppe steckte der alte Fensterkontakt Terrassentür (HmIP-SWDO 0000DA498D6515, raspimatic01), der seit 29.11. immer wieder unerreichbar war und ab 3.12. 00:51 ganz ausfiel. In HA waren alle Kontakte zu.
+- Lösung: Carsten hat den SWDO in der OpenCCU aus der Heizgruppe genommen (die Terrassentür ist über den Drehgriffkontakt abgedeckt). Der WTH-3 war sofort „zu“, die beiden eTRV erst nachdem ein Fenster einmal auf und zu ging.
+- Danach `window_activ: false` in `automation.heizplan_kuche_wohnbereich`, weil Küchenfenster, beide Drehgriffe und die Haustür in der Gruppe stecken (Absenkung 12 °C). Die zusätzliche 5-°C-Absenkung durch Flex Plus war doppelt.
+- Diagnose ohne CCU-Weboberfläche: `homematicip_local.get_paramset` (VALUES von `INT0000009:1`), `get_device_value` (`WINDOW_STATE` je Gerät) und `get_link_peers` (Fensterkanal `:4` des WTH-3 bzw. der eTRV) mit `return_response`. Alles nur lesend.
+- Offen: Der SWDO ist in der OpenCCU noch angelernt und hat selbst noch die alten Verknüpfungen gespeichert (unerreichbar, deshalb nicht löschbar). Ablernen oder Batterie tauschen, wenn er weiter gebraucht wird.
 
 ## tado entfernt (2026-12-02)
 
