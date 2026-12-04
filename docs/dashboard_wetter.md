@@ -31,6 +31,25 @@ entities:
 
 Meteoalarm (EUMETNET) muss dafür nicht wieder eingerichtet werden; für Deutschland liefert es ohnehin die DWD-Warnungen, nur gröber (Landkreis statt Gemeinde).
 
+## Meteoalarm-Rest in configuration.yaml entfernt (2026-12-04)
+
+Der Grund für den unbekannten `binary_sensor.meteoalarm` war ein alter YAML-Block in `configuration.yaml`, der nie richtig lief (`province: "Untersiemau"` ist keine Meteoalarm-Region):
+
+```yaml
+binary_sensor:
+  - platform: meteoalarm
+    country: "germany"
+    province: "Untersiemau"
+    language: de-DE
+```
+
+Mit HA Core 2026.12.0 bekam Meteoalarm eine UI-Einrichtung. Beim Start wurde der Block automatisch als Config-Entry importiert, `binary_sensor.meteoalarm` war wieder da, und die Reparatur `deprecated_yaml_meteoalarm` verlangte, den YAML-Teil zu entfernen (sonst Abbruch ab 2027.6).
+
+Behoben am 2026-12-04:
+
+1. Importierten Config-Entry `meteoalarm` in HA gelöscht (nichts nutzte ihn, die Unwetterkarte läuft über DWD).
+2. Den Block oben aus `configuration.yaml` entfernt, danach HA neu starten. **Reihenfolge beachten:** Solange der Block noch drinsteht, importiert jeder Neustart Meteoalarm wieder.
+
 ## Windy-Karten auf Untersiemau (2026-11-22)
 
 Die drei Windy-Karten (Regen, Schnee, Gewitter) zeigten auf das Rheinland (lat ≈ 51.05, lon ≈ 7.06–7.12). Jetzt stehen Kartenmitte und Detailpunkt auf Untersiemau, `lat=50.195&lon=10.970&detailLat=50.195&detailLon=10.970`, wie im „Dashboard“.
