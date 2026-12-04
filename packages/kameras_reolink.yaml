@@ -1,0 +1,68 @@
+# =============================================================================
+# Kameras – Reolink: Aufzeichnung nach Anwesenheit
+# Stand: 2026-12-04, live in HA (UI-Speicher, automations.yaml)
+#   automation.kameras_aufzeichnung_nach_anwesenheit
+#   (id: kameras_aufzeichnung_anwesenheit)
+#
+# Nutzung:
+#   a) als Package: Datei nach /config/packages/ legen
+#      (configuration.yaml: homeassistant: packages: !include_dir_named packages)
+#   b) oder den Automations-Block in die UI kopieren
+#      (Automations-Editor -> "In YAML bearbeiten", nur den Listeneintrag)
+#
+# Warum:
+#   Die Innenkameras (Küche, Wohnbereich) sollen tagsüber nur auf die
+#   microSD im Reolink Home Hub Mini speichern, wenn niemand zuhause ist.
+#   Nachts zeichnen sie immer auf. Die Terrasse (RLC-810A,
+#   switch.cam_terrasse_aufzeichnen) ist bewusst NICHT enthalten und
+#   zeichnet immer auf.
+#
+# Ablauf:
+#   Auslöser: 06:00, 21:00, jede Änderung von zone.home, HA-Start
+#   06:00–21:00 und zone.home > 0  -> Aufzeichnen aus
+#   sonst                          -> Aufzeichnen an
+#   Die Bewegungs-/KI-Erkennung läuft immer weiter, nur das Speichern
+#   wird geschaltet.
+# =============================================================================
+
+automation:
+  - id: kameras_aufzeichnung_anwesenheit
+    alias: "Kameras: Aufzeichnung nach Anwesenheit"
+    description: >-
+      Schaltet die SD-Aufzeichnung der Innenkameras (Küche, Wohnbereich)
+      tagsüber (6–21 Uhr) nur ein, wenn niemand zuhause ist; nachts zeichnen
+      sie immer auf. Die Terrasse ist bewusst nicht enthalten und zeichnet
+      immer auf.
+    mode: queued
+    triggers:
+      - trigger: time
+        at: "06:00:00"
+      - trigger: time
+        at: "21:00:00"
+      - trigger: state
+        entity_id: zone.home
+        to: null
+      - trigger: homeassistant
+        event: start
+    conditions: []
+    actions:
+      - choose:
+          - conditions:
+              - condition: time
+                after: "06:00:00"
+                before: "21:00:00"
+              - condition: numeric_state
+                entity_id: zone.home
+                above: 0
+            sequence:
+              - action: switch.turn_off
+                target:
+                  entity_id:
+                    - switch.cam_kueche_aufzeichnen
+                    - switch.cam_wohnbereich_aufzeichnen
+        default:
+          - action: switch.turn_on
+            target:
+              entity_id:
+                - switch.cam_kueche_aufzeichnen
+                - switch.cam_wohnbereich_aufzeichnen
