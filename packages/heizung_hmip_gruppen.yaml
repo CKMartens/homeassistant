@@ -100,16 +100,18 @@ automation:
         window_activ: false
 
   # Küche + Ess-/Wohnbereich sind ein offener Raum: eine Gruppe, ein Plan.
-  # Fensterlogik vorerst in Flex Plus (window_activ: true), bis klar ist,
-  # welche Kontakte in der OpenCCU-Gruppe stecken (Haustür zählt mit).
+  # Fenster macht seit 2026-12-03 die OpenCCU-Gruppe (Küchenfenster, Drehgriffe
+  # Terrassentür/Wohnzimmer, Haustür stecken drin), deshalb window_activ: false.
+  # window_entity bleibt als Doku stehen, wirkt aber nicht.
   - id: heizplan_kuche_wohnbereich
     alias: Heizplan Küche & Wohnbereich
     description: >-
       Steuert die OpenCCU-Heizungsgruppe Küche & Wohnbereich (HmIP-WTH-3 am
       Raumteiler + 2x HmIP-eTRV-2) nach schedule.heizplan_kuche (Komfort/ECO)
-      mit Abwesenheitstemperatur, nur während der Heizsaison. Absenkung bei
-      offenem Küchenfenster, Wohnzimmerfenster, Terrassentür oder Haustür
-      (offener Raum). Boost und Entkalkung macht die Gruppe selbst.
+      mit Abwesenheitstemperatur, nur während der Heizsaison. Fensterabsenkung
+      (12 °C bei Küchenfenster, Drehgriff Terrassentür, Drehgriff Wohnzimmer,
+      Haustür), Boost und Entkalkung macht die Gruppe selbst, deshalb
+      window_activ und descale_activ aus.
     use_blueprint:
       path: CKMartens/heizplan_flex_plus.yaml
       input:
@@ -119,7 +121,7 @@ automation:
         schedule_entity: schedule.heizplan_kuche
         comfort_temperature: 21
         eco_temperature: 18
-        window_activ: true
+        window_activ: false
         window_entity:
           - binary_sensor.kuche_kueche_drehgriffkontakt_fensterzustand
           - binary_sensor.homeatic_ip_drehgriffkontakt_terrassentur_drehgriff_terrassentur_fensterzustand
