@@ -1,6 +1,6 @@
 # =============================================================================
 # Wohnbereich – Jalousie Terrassentür (CCA / Cover Control Automation)
-# Stand: 2026-11-11, live in HA als UI-Automation automation.jalousie_terassentur
+# Stand: 2026-12-04, live in HA als UI-Automation automation.jalousie_terassentur
 #   (UI-id 1776846739613, Blueprint hvorragend/cover_control_automation.yaml).
 #   Vor der Änderung: ha-mcp-Backup automation.jalousie_terassentur.20261111_050903.yaml
 #
@@ -12,6 +12,12 @@
 #     auch nach einer Handfahrt (Taster, Homepilot-App), wie bei den anderen CCAs.
 #   - reset_override_config: reset_fixed_time um 00:01. Vorher gab es keinen
 #     Reset, eine manuelle Übersteuerung blieb also für immer stehen.
+#
+# Fix 2026-12-04 (Jalousie blieb nach HA-Neustart abends offen):
+#   - enable_recovery: outage -> always (in allen sechs CCA-Instanzen). Mit
+#     "outage" verbraucht der erste Lauf nach einem Neustart sich als Recovery
+#     ohne Fahrt, war das der 22:00-Schließ-Trigger, blieb die Jalousie offen.
+#     Vorher: ha-mcp-Backup automation.jalousie_terassentur.20261204_224052.yaml
 # =============================================================================
 id: "1776846739613"
 alias: Jalousie Terassentür
@@ -72,7 +78,7 @@ use_blueprint:
       - reset_fixed_time
     reset_override_time: "00:01:00"
     # Sonstiges
-    enable_recovery: outage
+    enable_recovery: always
     check_config: true
     check_config_debuglevel: debug
     enable_logbook: false

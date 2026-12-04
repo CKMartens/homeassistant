@@ -40,9 +40,32 @@ ignoriert wird (hier das Schließen), die Übersteuerung ebenfalls zurück. Eine
 Zeit-Reset haben sie nicht. Bleibt dort eine Jalousie morgens nach einer Handfahrt
 trotzdem zu, ebenfalls `reset_fixed_time` 00:01 setzen.
 
+## Stolperfalle: Neustart verschluckt die nächste Fahrt
+
+Eingabe `enable_recovery` („Catch up on what a restart or an outage swallowed“). Nach
+einem HA-Neustart, Reload oder Speichern behandelt CCA den **ersten Lauf, der bis zu den
+Aktionen kommt**, als Recovery. Bei `outage` (und `never`) ist das nur Aufräumen am
+Helfer: Der Lauf endet mit „Recovery (hygiene only, no catch-up) (restart)“ und fährt
+nicht, auch wenn der Auslöser die reguläre Schließzeit war.
+
+Vorfall 2026-12-04: HA-Update auf 2026.12.0, Neustart um 10:51. Bei Küche,
+Essbereich/Wohnzimmer und Terrassentür war der erste Lauf danach der Schließ-Trigger um
+22:00, die drei blieben offen. Büro und Schlafzimmer hatten vorher schon einen Lauf
+(Drehgriff, Helligkeit), der die Recovery abgefangen hat, und schlossen normal. Im Trace
+zu erkennen an `is_restart_run: true`, `recovery_catch_up: false`, `will_drive: false`
+und `last_step` `action/12/then/3/…/default/11`.
+
+Fix 2026-12-04: `enable_recovery: always` in allen sechs Instanzen. CCA holt dann nach
+Neustart, Reload und Speichern den Soll-Zustand nach. Nebenwirkung: Direkt nach einem
+Neustart oder nach dem Speichern einer CCA kann die Jalousie fahren. Vorher-Stand liegt
+als ha-mcp-Backup `automation.jalousie_*.20261204_2240xx.yaml`. Blueprint-Version zu dem
+Zeitpunkt: 2026.10.23 (aktuellste).
+
 ## Diagnose
 
 1. Trace der Automation zum Zeitpunkt der erwarteten Fahrt öffnen.
 2. In den Variablen `base_gates.closing.override_ok` (bzw. `opening`) prüfen.
    `false` heißt: manuelle Übersteuerung blockiert.
 3. Im Helfer `input_text.helfer_jalousie_*` steht `man` und `ts.man`.
+4. Endet der Trace in `action/12/…` mit „Recovery … no catch-up“, hat ein Neustart die
+   Fahrt verschluckt (siehe oben), `enable_recovery` prüfen.
