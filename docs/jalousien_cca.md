@@ -47,7 +47,9 @@ Morgen meldete die CCA um 06:30 „no movement [manual override]“,
 
 Fix 2026-12-05: `reset_override_config: [reset_fixed_time]`, `reset_override_time:
 "00:01:00"` auch bei `automation.jalousie_kuchenfenster` und
-`automation.jalousie_essbereich`. Büro und beide Schlafzimmer folgen (noch ohne Reset).
+`automation.jalousie_essbereich`, ebenso `automation.jalousie_burofenster`. Die beiden
+Schlafzimmer folgen (noch ohne Reset). Nur speichern, während die Jalousie offen ist: Mit
+`enable_recovery: always` kann das Speichern sie sonst sofort fahren.
 
 **Merke:** Eine Fahrt per `cover.*`-Service aus HA, aus dem Dashboard oder von Claude ist
 für CCA eine Handfahrt.
