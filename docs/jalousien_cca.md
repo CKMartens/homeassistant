@@ -36,9 +36,21 @@ Fix 2026-11-11:
 
 Die anderen fünf Instanzen ignorieren nach einer Handfahrt nur Öffnen, Lüften und
 Beschatten und schließen abends trotzdem. Laut Blueprint setzt eine Fahrt, die nicht
-ignoriert wird (hier das Schließen), die Übersteuerung ebenfalls zurück. Einen
-Zeit-Reset haben sie nicht. Bleibt dort eine Jalousie morgens nach einer Handfahrt
-trotzdem zu, ebenfalls `reset_fixed_time` 00:01 setzen.
+ignoriert wird (hier das Schließen), die Übersteuerung ebenfalls zurück. Das gilt aber
+nicht, wenn die Handfahrt selbst das Schließen war: Dann bleibt `man=1` stehen und das
+Öffnen am Morgen wird blockiert.
+
+Vorfall 2026-12-05: Küche und Wohnzimmer wurden am 04.12. um 23:39 per
+`cover.close_cover` aus HA geschlossen (zählt für CCA ebenfalls als Handfahrt). Am
+Morgen meldete die CCA um 06:30 „no movement [manual override]“,
+`base_gates.opening.override_ok: false`.
+
+Fix 2026-12-05: `reset_override_config: [reset_fixed_time]`, `reset_override_time:
+"00:01:00"` auch bei `automation.jalousie_kuchenfenster` und
+`automation.jalousie_essbereich`. Büro und beide Schlafzimmer folgen (noch ohne Reset).
+
+**Merke:** Eine Fahrt per `cover.*`-Service aus HA, aus dem Dashboard oder von Claude ist
+für CCA eine Handfahrt.
 
 ## Stolperfalle: Neustart verschluckt die nächste Fahrt
 
