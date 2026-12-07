@@ -1,0 +1,49 @@
+# Kalender-Trigger-Wächter
+# Live in HA als UI-Automation (automations.yaml), id system_kalender_trigger_neu_scharf,
+# entity automation.system_kalender_trigger_nach_kalender_ausfall_neu_scharf_schalten.
+# Als Package nutzbar (dann die UI-Automation löschen) oder zum Kopieren in den YAML-Editor.
+# Hintergrund: docs/kalender_trigger_waechter.md
+automation:
+  - id: system_kalender_trigger_neu_scharf
+    alias: System – Kalender-Trigger nach Kalender-Ausfall neu scharf schalten
+    description: >-
+      HA-Bug (core#196485): Ein Kalender-Trigger, der sich anhängt, während der
+      CalDAV-Kalender noch fehlt oder unavailable ist, feuert danach nie wieder.
+      Schaltet die Automationen mit Kalender-Trigger aus und wieder an, sobald ein
+      Dienstkalender wieder da ist, und 3 min nach jedem HA-Start.
+    mode: restart
+    triggers:
+      - trigger: state
+        entity_id:
+          - calendar.dienst_elke
+          - calendar.dienst_carsten
+        from: unavailable
+        for:
+          minutes: 1
+        id: kalender_wieder_da
+      - trigger: homeassistant
+        event: start
+        id: ha_start
+    conditions: []
+    actions:
+      - if:
+          - condition: trigger
+            id: ha_start
+        then:
+          - delay:
+              minutes: 3
+      - alias: Kalender-Trigger neu anhängen (laufende Aktionen nicht abbrechen)
+        action: automation.turn_off
+        target:
+          entity_id:
+            - automation.auto_capri_vorklimatisierung_diensttage
+            - automation.auto_mg_vorklimatisierung_burotage
+        data:
+          stop_actions: false
+      - delay:
+          seconds: 2
+      - action: automation.turn_on
+        target:
+          entity_id:
+            - automation.auto_capri_vorklimatisierung_diensttage
+            - automation.auto_mg_vorklimatisierung_burotage

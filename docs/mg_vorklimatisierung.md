@@ -60,3 +60,7 @@ Die 30-min-Grenze nutzt `last_reported`, weil Ecowitt per Push meldet und bei Au
 - Beim ersten echten Lauf im Trace prüfen: Übernimmt der MG Modus und Temperatur, solange die Klima noch aus ist? Geht der AC-Switch nach 10 min auf `off`?
 - Preset `front_windscreen` für Stufe 2/3 testen und ggf. einbauen.
 - Regen vor 22:00 sieht der Snapshot nicht; das fängt meist der Taupunktabstand am Morgen ab.
+
+## Ausfall 2026-12-07
+
+Der Kalender-Trigger feuerte nicht (HA-Fehler core#196485 nach den Neustarts vom 2026-12-04, Update 2026.12.0). Kein Trace, kein Log. Seitdem schaltet [der Kalender-Trigger-Wächter](kalender_trigger_waechter.md) die Automation nach Kalender-Ausfällen und HA-Starts neu scharf.

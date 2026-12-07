@@ -1,0 +1,77 @@
+# Nuki Opener: Haustür öffnen nach Heimkehr und Klingeln
+# Live in HA als UI-Automation (automations.yaml), id 1777963367205,
+# entity automation.nuki_opener_haustur_offnen_nach_heimkehr_und_klingeln.
+# Integration: nuki_ng (HACS), Bridge 10.10.0.48.
+# Helper: input_datetime.letzte_heimkehr (Datum + Uhrzeit, UI-Helfer).
+# Hintergrund: docs/nuki_opener.md
+automation:
+  - id: "1777963367205"
+    alias: Nuki Opener - Haustür öffnen nach Heimkehr und Klingeln
+    description: >-
+      Öffnet die Haustür, wenn innerhalb von 15 Minuten nach Heimkehr geklingelt wird.
+      Klingeln kommt per Bridge-Callback (Webhook nuki_callback; die Bridge kann nur HTTP,
+      darum über Proxy64 http://ecowitt.home.martens-heimnetz.de, seit HA-HTTPS 23.11.)
+      oder als Fallback über den gepollten Sensor Ring Action.
+    mode: single
+    triggers:
+      - trigger: zone
+        entity_id: person.elke_martens
+        zone: zone.home
+        event: enter
+        id: heimkehr
+      - trigger: zone
+        entity_id: person.carsten_martens
+        zone: zone.home
+        event: enter
+        id: heimkehr
+      - trigger: webhook
+        webhook_id: nuki_callback
+        id: klingeln
+        allowed_methods: [POST, PUT]
+        local_only: true
+      - trigger: state
+        entity_id: binary_sensor.nuki_opener_ring_action
+        from: "off"
+        to: "on"
+        id: klingeln_poll
+    conditions: []
+    actions:
+      - choose:
+          - conditions:
+              - condition: trigger
+                id: heimkehr
+            sequence:
+              - action: input_datetime.set_datetime
+                target:
+                  entity_id: input_datetime.letzte_heimkehr
+                data:
+                  datetime: "{{ now().strftime('%Y-%m-%d %H:%M:%S') }}"
+          - conditions:
+              - condition: trigger
+                id: [klingeln, klingeln_poll]
+              - condition: or
+                conditions:
+                  - condition: trigger
+                    id: klingeln_poll
+                  - condition: template
+                    value_template: "{{ trigger.json is defined and trigger.json.ringactionState | default(false) == true }}"
+              - condition: template
+                value_template: >
+                  {% set letzte = states('input_datetime.letzte_heimkehr') %}
+                  {{ letzte not in ['unknown', 'unavailable', 'none', ''] and
+                     (as_timestamp(now()) - as_timestamp(letzte)) <= 15 * 60 }}
+              - condition: or
+                conditions:
+                  - condition: state
+                    entity_id: person.carsten_martens
+                    state: home
+                  - condition: state
+                    entity_id: person.elke_martens
+                    state: home
+            sequence:
+              - action: lock.open
+                target:
+                  entity_id: lock.nuki_opener_lock
+              - action: notify.pushover
+                data:
+                  message: Haustür wurde automatisch nach Klingeln und Heimkehr geöffnet.
