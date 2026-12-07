@@ -56,3 +56,7 @@ Die 30-min-Grenze nutzt `last_reported`, weil Ecowitt per Push meldet und bei Au
 
 - Beim ersten echten Lauf im Trace prüfen: Laufzeit des Ford-Fernstarts (angenommen 15 min) und ob die Defrost-Switches vor dem Start übernommen werden.
 - Die Automation hängt am 22:00-Snapshot der MG-Automation. Wird die deaktiviert, rechnet sie mit veralteten Nachtwerten.
+
+## Ausfall 2026-12-07
+
+Der Kalender-Trigger feuerte nicht (HA-Fehler core#196485 nach den Neustarts vom 2026-12-04, Update 2026.12.0). Kein Trace, kein Log. Seitdem schaltet [der Kalender-Trigger-Wächter](kalender_trigger_waechter.md) die Automation nach Kalender-Ausfällen und HA-Starts neu scharf.
