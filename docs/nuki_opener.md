@@ -19,14 +19,15 @@ Im 15-min-Fenster nach der Heimkehr kam das Klingeln als Serie an, außerhalb nu
 | 08.12. 17:29:02 bis 17:29:30 | 6 | 5 bis 6 s |
 | 12.12. 09:05:46 bis 09:06:14 | 6 | 5 bis 6 s |
 
-Wahrscheinliche Ursache: Nach `lock.open` meldet der Opener erneut ein Klingeln, und die Automation öffnet wieder. Die Traces dieser Öffnungen waren schon überschrieben, belegt ist nur das Muster im Logbuch. Am 08.12. um 17:28 lief außerdem Ring to Open, dort öffneten also Opener und HA.
+Das Protokoll der Nuki-App zeigt am 12.12. um 09:05 und 09:06 mindestens fünf Einträge „Nuki Bridge: Geöffnet“. Die Öffnungen kamen also über die Bridge, das passt zu `lock.open` aus HA. Wahrscheinliche Ursache: Nach `lock.open` meldet der Opener erneut ein Klingeln, und die Automation öffnet wieder. Am 08.12. um 17:28 lief außerdem Ring to Open, dort öffneten also Opener und HA.
 
 Lösung:
 
 - `timer.nuki_opener_offnungssperre` (30 s) startet beim ersten gültigen Klingeln. Solange er läuft, wird jedes weitere Klingeln ignoriert. Die Heimkehr wird weiter gemerkt.
-- Steht der Opener auf `rto active`, `opening` oder `open` oder ist der Dauermodus (`switch.nuki_opener_continuous_mode`) an, öffnet HA nicht zusätzlich. In dem Fall kommt auch keine Pushover-Meldung.
+- Steht der Opener auf `rto active`, `opening` oder `open`, öffnet HA nicht zusätzlich. In dem Fall kommt auch keine Pushover-Meldung.
+- Der Dauermodus wird bewusst nicht abgefragt: Am 15.12. zeigte HA ihn als an, die Nuki-App als aus. Mit einem falschen „an“ würde HA nie öffnen. Ist er wirklich an, öffnen Opener und HA je einmal.
 
-Test am 15.12.: drei Klingel-Callbacks im Abstand von 5 s. Der erste startete den Timer, die beiden anderen endeten an der Sperre. Der Dauermodus war an, darum ging kein `lock.open` raus; ein echtes Klingeln mit Öffnung steht noch aus.
+Test am 15.12.: drei Klingel-Callbacks im Abstand von 5 s. Der erste startete den Timer, die beiden anderen endeten an der Sperre. Ein `lock.open` ging dabei nicht raus, weil der Dauermodus zu dem Zeitpunkt noch abgefragt wurde; ein echtes Klingeln mit Öffnung steht noch aus.
 
 ## Problem seit 2026-11-23: Callbacks kommen nicht an (behoben 2026-12-07)
 

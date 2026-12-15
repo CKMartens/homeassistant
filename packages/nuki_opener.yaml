@@ -14,8 +14,8 @@ automation:
       darum über Proxy64 http://ecowitt.home.martens-heimnetz.de, seit HA-HTTPS 23.11.)
       oder als Fallback über den gepollten Sensor Ring Action.
       Nach jedem Klingeln sperrt timer.nuki_opener_offnungssperre 30 s weitere Öffnungen,
-      weil der Opener nach dem Öffnen erneut Klingeln meldet. Bei Ring to Open oder
-      Dauermodus öffnet der Opener selbst, dann öffnet HA nicht zusätzlich.
+      weil der Opener nach dem Öffnen erneut Klingeln meldet. Bei Ring to Open
+      öffnet der Opener selbst, dann öffnet HA nicht zusätzlich.
     mode: single
     triggers:
       - trigger: zone
@@ -80,16 +80,13 @@ automation:
                 action: timer.start
                 target:
                   entity_id: timer.nuki_opener_offnungssperre
-              - alias: Nur öffnen, wenn der Opener nicht schon selbst öffnet (Ring to Open / Dauermodus)
+              - alias: Nur öffnen, wenn der Opener nicht schon selbst öffnet (Ring to Open)
                 if:
                   - condition: not
                     conditions:
                       - condition: state
                         entity_id: sensor.nuki_opener_state
                         state: [rto active, opening, open]
-                      - condition: state
-                        entity_id: switch.nuki_opener_continuous_mode
-                        state: "on"
                 then:
                   - action: lock.open
                     target:
