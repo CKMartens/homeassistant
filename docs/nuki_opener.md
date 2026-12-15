@@ -1,6 +1,6 @@
 # Nuki Opener
 
-Stand: 2026-12-07
+Stand: 2026-12-15
 
 ## Aufbau
 
@@ -9,7 +9,26 @@ Stand: 2026-12-07
 - Klingeln erfährt HA über den Bridge-Callback auf den Webhook `nuki_callback` (`ringactionState: true`) und, seit 2026-12-07, zusätzlich über den gepollten Sensor `binary_sensor.nuki_opener_ring_action` (`off` → `on`).
 - Unabhängig davon setzt die Nuki-App bei Heimkehr selbst Ring to Open (`sensor.nuki_opener_state` = `rto active`, ca. 20 min). Klingeln öffnet dann ohne HA.
 
-## Problem seit 2026-11-23: Callbacks kommen nicht an
+## Öffner betätigt 5- bis 6-mal pro Klingeln (behoben 2026-12-15)
+
+Im 15-min-Fenster nach der Heimkehr kam das Klingeln als Serie an, außerhalb nur einzeln:
+
+| Zeit | Klingel-Meldungen | Abstand |
+| --- | --- | --- |
+| 08.12. 15:58:38 bis 15:59:07 | 6 | 5 bis 6 s |
+| 08.12. 17:29:02 bis 17:29:30 | 6 | 5 bis 6 s |
+| 12.12. 09:05:46 bis 09:06:14 | 6 | 5 bis 6 s |
+
+Wahrscheinliche Ursache: Nach `lock.open` meldet der Opener erneut ein Klingeln, und die Automation öffnet wieder. Die Traces dieser Öffnungen waren schon überschrieben, belegt ist nur das Muster im Logbuch. Am 08.12. um 17:28 lief außerdem Ring to Open, dort öffneten also Opener und HA.
+
+Lösung:
+
+- `timer.nuki_opener_offnungssperre` (30 s) startet beim ersten gültigen Klingeln. Solange er läuft, wird jedes weitere Klingeln ignoriert. Die Heimkehr wird weiter gemerkt.
+- Steht der Opener auf `rto active`, `opening` oder `open` oder ist der Dauermodus (`switch.nuki_opener_continuous_mode`) an, öffnet HA nicht zusätzlich. In dem Fall kommt auch keine Pushover-Meldung.
+
+Test am 15.12.: drei Klingel-Callbacks im Abstand von 5 s. Der erste startete den Timer, die beiden anderen endeten an der Sperre. Der Dauermodus war an, darum ging kein `lock.open` raus; ein echtes Klingeln mit Öffnung steht noch aus.
+
+## Problem seit 2026-11-23: Callbacks kommen nicht an (behoben 2026-12-07)
 
 Die Bridge kann Callbacks nur per **HTTP** schicken, HTTPS kann sie nicht ([HA-Doku](https://www.home-assistant.io/integrations/nuki/), [Nuki-Forum](https://developer.nuki.io/t/allow-https-in-a-callback-url/1774)). HA spricht seit dem Umstieg auf HTTPS (2026-11-22/23) auf Port 8123 nur noch HTTPS. Die eingetragenen Callbacks
 
@@ -33,7 +52,7 @@ curl -X POST -H "Content-Type: application/json" \
 
 `local_only` greift weiter, weil kronos (`10.10.0.11`) Trusted Proxy ist bzw. selbst im LAN liegt.
 
-Die Callbacks in der Bridge neu setzen (Bridge-API, Token aus der Nuki-App unter Bridge > Manage > HTTP-API; den Token nicht ins Repo):
+Die Callbacks wurden am 2026-12-07 in der Bridge neu gesetzt; am 2026-12-08 kam das erste echte Klingeln per Webhook an. So geht es (Bridge-API, Token aus der Nuki-App unter Bridge > Manage > HTTP-API; den Token nicht ins Repo):
 
 ```
 http://10.10.0.48:8080/callback/list?token=TOKEN
