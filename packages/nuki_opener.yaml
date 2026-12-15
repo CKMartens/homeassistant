@@ -2,7 +2,8 @@
 # Live in HA als UI-Automation (automations.yaml), id 1777963367205,
 # entity automation.nuki_opener_haustur_offnen_nach_heimkehr_und_klingeln.
 # Integration: nuki_ng (HACS), Bridge 10.10.0.48.
-# Helper: input_datetime.letzte_heimkehr (Datum + Uhrzeit, UI-Helfer).
+# Helper: input_datetime.letzte_heimkehr (Datum + Uhrzeit, UI-Helfer),
+#         timer.nuki_opener_offnungssperre (30 s, UI-Helfer, hier nur als Kommentar).
 # Hintergrund: docs/nuki_opener.md
 automation:
   - id: "1777963367205"
@@ -12,6 +13,9 @@ automation:
       Klingeln kommt per Bridge-Callback (Webhook nuki_callback; die Bridge kann nur HTTP,
       darum über Proxy64 http://ecowitt.home.martens-heimnetz.de, seit HA-HTTPS 23.11.)
       oder als Fallback über den gepollten Sensor Ring Action.
+      Nach jedem Klingeln sperrt timer.nuki_opener_offnungssperre 30 s weitere Öffnungen,
+      weil der Opener nach dem Öffnen erneut Klingeln meldet. Bei Ring to Open
+      öffnet der Opener selbst, dann öffnet HA nicht zusätzlich.
     mode: single
     triggers:
       - trigger: zone
@@ -68,10 +72,25 @@ automation:
                   - condition: state
                     entity_id: person.elke_martens
                     state: home
+              - condition: state
+                entity_id: timer.nuki_opener_offnungssperre
+                state: idle
             sequence:
-              - action: lock.open
+              - alias: Sperre starten, damit ein Klingeln nur einmal öffnet
+                action: timer.start
                 target:
-                  entity_id: lock.nuki_opener_lock
-              - action: notify.pushover
-                data:
-                  message: Haustür wurde automatisch nach Klingeln und Heimkehr geöffnet.
+                  entity_id: timer.nuki_opener_offnungssperre
+              - alias: Nur öffnen, wenn der Opener nicht schon selbst öffnet (Ring to Open)
+                if:
+                  - condition: not
+                    conditions:
+                      - condition: state
+                        entity_id: sensor.nuki_opener_state
+                        state: [rto active, opening, open]
+                then:
+                  - action: lock.open
+                    target:
+                      entity_id: lock.nuki_opener_lock
+                  - action: notify.pushover
+                    data:
+                      message: Haustür wurde automatisch nach Klingeln und Heimkehr geöffnet.
