@@ -1,0 +1,823 @@
+# ============================================================
+# Phase 10 – Punktezählung für Casa Martens
+# Ablage: /config/packages/phase10.yaml
+# Stand: 2026-12-18 (Undo-Fix nach Testspiel, KI-Anlass „abbruch“, Archiv-Abgleich beim Rückgängig)
+# Konvention: phase10_phase_X = Phase, an der Spieler X gerade arbeitet
+#             (1..10, 11 = alle 10 Phasen geschafft)
+# ============================================================
+
+input_boolean:
+  phase10_laeuft:
+    name: Phase 10 – Spiel läuft
+    icon: mdi:cards-playing
+  phase10_tv:
+    name: Phase 10 – TV-Anzeige aktiv
+    icon: mdi:television-play
+  phase10_geschafft_1:
+    name: Phase 10 – Platz 1 Phase geschafft
+    icon: mdi:check-bold
+  phase10_aus_1:
+    name: Phase 10 – Platz 1 hat ausgemacht
+    icon: mdi:trophy
+  phase10_geschafft_2:
+    name: Phase 10 – Platz 2 Phase geschafft
+    icon: mdi:check-bold
+  phase10_aus_2:
+    name: Phase 10 – Platz 2 hat ausgemacht
+    icon: mdi:trophy
+  phase10_geschafft_3:
+    name: Phase 10 – Platz 3 Phase geschafft
+    icon: mdi:check-bold
+  phase10_aus_3:
+    name: Phase 10 – Platz 3 hat ausgemacht
+    icon: mdi:trophy
+  phase10_geschafft_4:
+    name: Phase 10 – Platz 4 Phase geschafft
+    icon: mdi:check-bold
+  phase10_aus_4:
+    name: Phase 10 – Platz 4 hat ausgemacht
+    icon: mdi:trophy
+  phase10_geschafft_5:
+    name: Phase 10 – Platz 5 Phase geschafft
+    icon: mdi:check-bold
+  phase10_aus_5:
+    name: Phase 10 – Platz 5 hat ausgemacht
+    icon: mdi:trophy
+  phase10_geschafft_6:
+    name: Phase 10 – Platz 6 Phase geschafft
+    icon: mdi:check-bold
+  phase10_aus_6:
+    name: Phase 10 – Platz 6 hat ausgemacht
+    icon: mdi:trophy
+
+input_text:
+  phase10_undo:
+    name: Phase 10 – Undo-Puffer
+    max: 255
+  phase10_name_1:
+    name: Phase 10 – Platz 1 Name
+    max: 30
+  phase10_name_2:
+    name: Phase 10 – Platz 2 Name
+    max: 30
+  phase10_name_3:
+    name: Phase 10 – Platz 3 Name
+    max: 30
+  phase10_name_4:
+    name: Phase 10 – Platz 4 Name
+    max: 30
+  phase10_name_5:
+    name: Phase 10 – Platz 5 Name
+    max: 30
+  phase10_name_6:
+    name: Phase 10 – Platz 6 Name
+    max: 30
+
+input_number:
+  phase10_anzahl:
+    name: Phase 10 – Anzahl Spieler
+    min: 0
+    max: 6
+    step: 1
+    mode: box
+  phase10_geber:
+    name: Phase 10 – Geber (Platz)
+    min: 1
+    max: 6
+    step: 1
+    mode: box
+  phase10_runde:
+    name: Phase 10 – Runde
+    min: 0
+    max: 200
+    step: 1
+    mode: box
+  phase10_punkte_1:
+    name: Phase 10 – Platz 1 Punkte gesamt
+    min: 0
+    max: 9999
+    step: 1
+    mode: box
+  phase10_phase_1:
+    name: Phase 10 – Platz 1 aktuelle Phase
+    min: 1
+    max: 11
+    step: 1
+    mode: box
+  phase10_eingabe_1:
+    name: Phase 10 – Platz 1 Punkte dieser Runde
+    icon: mdi:numeric
+    min: 0
+    max: 500
+    step: 5
+    mode: box
+  phase10_punkte_2:
+    name: Phase 10 – Platz 2 Punkte gesamt
+    min: 0
+    max: 9999
+    step: 1
+    mode: box
+  phase10_phase_2:
+    name: Phase 10 – Platz 2 aktuelle Phase
+    min: 1
+    max: 11
+    step: 1
+    mode: box
+  phase10_eingabe_2:
+    name: Phase 10 – Platz 2 Punkte dieser Runde
+    icon: mdi:numeric
+    min: 0
+    max: 500
+    step: 5
+    mode: box
+  phase10_punkte_3:
+    name: Phase 10 – Platz 3 Punkte gesamt
+    min: 0
+    max: 9999
+    step: 1
+    mode: box
+  phase10_phase_3:
+    name: Phase 10 – Platz 3 aktuelle Phase
+    min: 1
+    max: 11
+    step: 1
+    mode: box
+  phase10_eingabe_3:
+    name: Phase 10 – Platz 3 Punkte dieser Runde
+    icon: mdi:numeric
+    min: 0
+    max: 500
+    step: 5
+    mode: box
+  phase10_punkte_4:
+    name: Phase 10 – Platz 4 Punkte gesamt
+    min: 0
+    max: 9999
+    step: 1
+    mode: box
+  phase10_phase_4:
+    name: Phase 10 – Platz 4 aktuelle Phase
+    min: 1
+    max: 11
+    step: 1
+    mode: box
+  phase10_eingabe_4:
+    name: Phase 10 – Platz 4 Punkte dieser Runde
+    icon: mdi:numeric
+    min: 0
+    max: 500
+    step: 5
+    mode: box
+  phase10_punkte_5:
+    name: Phase 10 – Platz 5 Punkte gesamt
+    min: 0
+    max: 9999
+    step: 1
+    mode: box
+  phase10_phase_5:
+    name: Phase 10 – Platz 5 aktuelle Phase
+    min: 1
+    max: 11
+    step: 1
+    mode: box
+  phase10_eingabe_5:
+    name: Phase 10 – Platz 5 Punkte dieser Runde
+    icon: mdi:numeric
+    min: 0
+    max: 500
+    step: 5
+    mode: box
+  phase10_punkte_6:
+    name: Phase 10 – Platz 6 Punkte gesamt
+    min: 0
+    max: 9999
+    step: 1
+    mode: box
+  phase10_phase_6:
+    name: Phase 10 – Platz 6 aktuelle Phase
+    min: 1
+    max: 11
+    step: 1
+    mode: box
+  phase10_eingabe_6:
+    name: Phase 10 – Platz 6 Punkte dieser Runde
+    icon: mdi:numeric
+    min: 0
+    max: 500
+    step: 5
+    mode: box
+
+# ------------------------------------------------------------
+# sensor.phase10 trägt Archiv + Rundenverlauf als Attribute -> nicht in die
+# Recorder-DB (Restore nach Neustart läuft unabhängig davon).
+# Packages hängen die Liste an ein evtl. vorhandenes recorder.exclude an.
+# ------------------------------------------------------------
+recorder:
+  exclude:
+    entities:
+      - sensor.phase10
+
+# ------------------------------------------------------------
+# Spielverlauf, Archiv und KI-Kommentar (bleibt über Neustarts erhalten)
+# ------------------------------------------------------------
+template:
+  - triggers:
+      - trigger: event
+        event_type: phase10_log
+    sensor:
+      - name: Phase10
+        unique_id: phase10_spielverlauf
+        icon: mdi:cards-playing
+        device_class: timestamp
+        state: "{{ now().isoformat() }}"
+        attributes:
+          letzte_aktion: "{{ trigger.event.data.typ }}"
+          runden: >
+            {%- set r = this.attributes.runden if this.attributes.runden is defined else [] -%}
+            {%- set typ = trigger.event.data.typ -%}
+            {%- if typ == 'runde' -%}{{ r + [trigger.event.data.runde] }}
+            {%- elif typ == 'undo' -%}{{ r[:-1] }}
+            {%- elif typ == 'reset' -%}{{ [] }}
+            {%- else -%}{{ r }}{%- endif -%}
+          archiv: >
+            {%- set seed = [
+              {"d": "2026-11-29", "st": "abgebrochen", "r": 8, "e": [["Elke", 7, 155], ["Katja", 6, 260], ["Carsten", 5, 290], ["Jörg", 3, 410]]},
+              {"d": "2026-12-13", "st": "abgebrochen", "r": 17, "e": [["Elke", 10, 585], ["Jörg", 10, 610], ["Carsten", 8, 710], ["Paul", 8, 720], ["Katja", 7, 775]]}
+            ] -%}
+            {%- set a = this.attributes.archiv if this.attributes.archiv is defined else seed -%}
+            {%- set typ = trigger.event.data.typ -%}
+            {%- if typ == 'archiv' -%}{{ (a + [trigger.event.data.spiel])[-80:] }}
+            {%- elif typ == 'archiv_undo' -%}{{ a[:-1] }}
+            {%- else -%}{{ a }}{%- endif -%}
+          kommentar: >
+            {%- if trigger.event.data.typ == 'kommentar' -%}{{ trigger.event.data.text }}
+            {%- else -%}{{ this.attributes.kommentar if this.attributes.kommentar is defined else '' }}{%- endif -%}
+
+# ------------------------------------------------------------
+# Skripte
+# ------------------------------------------------------------
+script:
+  phase10_neues_spiel:
+    alias: Phase 10 – Neues Spiel
+    icon: mdi:cards-playing-outline
+    mode: single
+    fields:
+      spieler:
+        name: Spieler in Sitzreihenfolge
+        description: Kommagetrennt, im Uhrzeigersinn, z. B. "Jörg, Carsten, Elke, Paul, Katja"
+        required: true
+        selector:
+          text:
+      geber:
+        name: Erster Geber
+        description: Name (leer = erster Spieler der Liste)
+        required: false
+        selector:
+          text:
+      tv:
+        name: Auf dem TV anzeigen
+        default: true
+        selector:
+          boolean:
+    sequence:
+      - variables:
+          liste: "{{ (spieler | default('')).split(',') | map('trim') | reject('eq', '') | list }}"
+          n: "{{ [liste | count, 6] | min }}"
+          geber_idx: >
+            {%- set g = (geber | default('') | trim | lower) -%}
+            {%- set ns = namespace(i=1) -%}
+            {%- for p in liste[:6] -%}{%- if p | lower == g -%}{%- set ns.i = loop.index -%}{%- endif -%}{%- endfor -%}
+            {{ ns.i }}
+      - if: "{{ n < 2 }}"
+        then:
+          - stop: "Mindestens 2 Spieler angeben."
+            error: true
+      - repeat:
+          for_each: [1, 2, 3, 4, 5, 6]
+          sequence:
+            - action: input_text.set_value
+              target:
+                entity_id: "input_text.phase10_name_{{ repeat.item }}"
+              data:
+                value: "{{ liste[repeat.item - 1] if repeat.item <= n else '' }}"
+            - action: input_number.set_value
+              target:
+                entity_id: "input_number.phase10_punkte_{{ repeat.item }}"
+              data:
+                value: 0
+            - action: input_number.set_value
+              target:
+                entity_id: "input_number.phase10_phase_{{ repeat.item }}"
+              data:
+                value: 1
+      - action: script.phase10_eingaben_leeren
+      - action: input_number.set_value
+        target:
+          entity_id: input_number.phase10_anzahl
+        data:
+          value: "{{ n }}"
+      - action: input_number.set_value
+        target:
+          entity_id: input_number.phase10_geber
+        data:
+          value: "{{ geber_idx }}"
+      - action: input_number.set_value
+        target:
+          entity_id: input_number.phase10_runde
+        data:
+          value: 1
+      - action: input_text.set_value
+        target:
+          entity_id: input_text.phase10_undo
+        data:
+          value: ""
+      - action: input_boolean.turn_on
+        target:
+          entity_id: input_boolean.phase10_laeuft
+      - event: phase10_log
+        event_data:
+          typ: reset
+      - event: phase10_log
+        event_data:
+          typ: kommentar
+          text: "Neues Spiel! {{ liste[geber_idx - 1] }} gibt."
+      - if: "{{ tv | default(true) }}"
+        then:
+          - action: script.phase10_tv
+      - action: script.turn_on
+        target:
+          entity_id: script.phase10_kommentar
+        data:
+          variables:
+            anlass: start
+
+  phase10_eingaben_leeren:
+    alias: Phase 10 – Eingaben leeren
+    icon: mdi:eraser
+    mode: queued
+    sequence:
+      - action: input_number.set_value
+        target:
+          entity_id: "{{ range(1, 7) | map('string') | map('regex_replace', '^', 'input_number.phase10_eingabe_') | list }}"
+        data:
+          value: 0
+      - action: input_boolean.turn_off
+        target:
+          entity_id: >
+            {{ (range(1, 7) | map('string') | map('regex_replace', '^', 'input_boolean.phase10_geschafft_') | list)
+             + (range(1, 7) | map('string') | map('regex_replace', '^', 'input_boolean.phase10_aus_') | list) }}
+
+  # Eine Spieler-Eingabe setzen (für Sprachsteuerung/Assist)
+  phase10_eingabe:
+    alias: Phase 10 – Eingabe für Spieler
+    icon: mdi:account-edit
+    mode: queued
+    fields:
+      name:
+        required: true
+        selector:
+          text:
+      punkte:
+        default: 0
+        selector:
+          number:
+            min: 0
+            max: 500
+            step: 5
+      geschafft:
+        default: false
+        selector:
+          boolean:
+      aus:
+        default: false
+        selector:
+          boolean:
+    sequence:
+      - variables:
+          idx: >
+            {%- set ns = namespace(i=0) -%}
+            {%- for i in range(1, states('input_number.phase10_anzahl') | int(0) + 1) -%}
+              {%- if states('input_text.phase10_name_' ~ i) | lower == name | trim | lower -%}{%- set ns.i = i -%}{%- endif -%}
+            {%- endfor -%}
+            {{ ns.i }}
+          echter_name: "{{ states('input_text.phase10_name_' ~ idx) if idx > 0 else name }}"
+      - if: "{{ idx == 0 }}"
+        then:
+          - variables:
+              antwort:
+                text: "Ich kenne keinen Mitspieler namens {{ name }}."
+          - stop: ""
+            response_variable: antwort
+      - action: input_number.set_value
+        target:
+          entity_id: "input_number.phase10_eingabe_{{ idx }}"
+        data:
+          value: "{{ 0 if aus else punkte | int(0) }}"
+      - action: "input_boolean.turn_{{ 'on' if (geschafft or aus) else 'off' }}"
+        target:
+          entity_id: "input_boolean.phase10_geschafft_{{ idx }}"
+      - action: "input_boolean.turn_{{ 'on' if aus else 'off' }}"
+        target:
+          entity_id: "input_boolean.phase10_aus_{{ idx }}"
+      - variables:
+          antwort:
+            text: >
+              {%- if aus -%}{{ echter_name }} hat ausgemacht.
+              {%- else -%}{{ echter_name }}: {{ punkte | int(0) }} Punkte{{ ', Phase geschafft' if geschafft else ', Phase nicht geschafft' }}.{%- endif -%}
+      - stop: ""
+        response_variable: antwort
+
+  phase10_runde_speichern:
+    alias: Phase 10 – Runde speichern
+    icon: mdi:content-save
+    mode: single
+    sequence:
+      - condition: state
+        entity_id: input_boolean.phase10_laeuft
+        state: "on"
+      - variables:
+          n: "{{ states('input_number.phase10_anzahl') | int(0) }}"
+          zeilen: >
+            {%- set ns = namespace(l=[]) -%}
+            {%- for i in range(1, n + 1) -%}
+              {%- set aus = is_state('input_boolean.phase10_aus_' ~ i, 'on') -%}
+              {%- set ns.l = ns.l + [{'i': i, 'name': states('input_text.phase10_name_' ~ i),
+                 'pkt': 0 if aus else states('input_number.phase10_eingabe_' ~ i) | int(0),
+                 'ph': aus or is_state('input_boolean.phase10_geschafft_' ~ i, 'on'),
+                 'aus': aus}] -%}
+            {%- endfor -%}
+            {{ ns.l }}
+          anzahl_aus: "{{ zeilen | selectattr('aus') | list | count }}"
+          undo: >
+            {%- set ns = namespace(l=[]) -%}
+            {%- for i in range(1, n + 1) -%}
+              {%- set ns.l = ns.l + [[states('input_number.phase10_punkte_' ~ i) | int(0), states('input_number.phase10_phase_' ~ i) | int(1)]] -%}
+            {%- endfor -%}
+            {{ {'s': ns.l, 'g': states('input_number.phase10_geber') | int(1), 'r': states('input_number.phase10_runde') | int(1)} | to_json }}
+      - if: "{{ anzahl_aus != 1 }}"
+        then:
+          - event: phase10_log
+            event_data:
+              typ: kommentar
+              text: "⚠️ Runde nicht gespeichert: Bitte genau einen Spieler als „ausgemacht“ markieren."
+          - variables:
+              antwort:
+                text: "Runde nicht gespeichert. Es muss genau ein Spieler ausgemacht haben."
+          - stop: ""
+            response_variable: antwort
+      - action: input_text.set_value
+        target:
+          entity_id: input_text.phase10_undo
+        data:
+          value: "{{ undo | to_json }}"
+      - repeat:
+          for_each: "{{ zeilen }}"
+          sequence:
+            - action: input_number.set_value
+              target:
+                entity_id: "input_number.phase10_punkte_{{ repeat.item.i }}"
+              data:
+                value: "{{ states('input_number.phase10_punkte_' ~ repeat.item.i) | int(0) + repeat.item.pkt }}"
+            - if: "{{ repeat.item.ph }}"
+              then:
+                - action: input_number.increment
+                  target:
+                    entity_id: "input_number.phase10_phase_{{ repeat.item.i }}"
+      - event: phase10_log
+        event_data:
+          typ: runde
+          runde:
+            nr: "{{ states('input_number.phase10_runde') | int(1) }}"
+            geber: "{{ states('input_text.phase10_name_' ~ (states('input_number.phase10_geber') | int(1))) }}"
+            z: "{{ zeilen | map(attribute='name') | list }}"
+            p: "{{ zeilen | map(attribute='pkt') | list }}"
+            ph: "{{ zeilen | map(attribute='ph') | list }}"
+            aus: "{{ (zeilen | selectattr('aus') | first).name }}"
+      - action: input_number.set_value
+        target:
+          entity_id: input_number.phase10_geber
+        data:
+          value: "{{ (states('input_number.phase10_geber') | int(1)) % n + 1 }}"
+      - action: input_number.increment
+        target:
+          entity_id: input_number.phase10_runde
+      - action: script.phase10_eingaben_leeren
+      - variables:
+          fertig: >
+            {%- set ns = namespace(f=false) -%}
+            {%- for i in range(1, n + 1) -%}
+              {%- if states('input_number.phase10_phase_' ~ i) | int(0) >= 11 -%}{%- set ns.f = true -%}{%- endif -%}
+            {%- endfor -%}
+            {{ ns.f }}
+      - if: "{{ fertig }}"
+        then:
+          - action: script.phase10_spiel_beenden
+            data:
+              grund: fertig
+        else:
+          - action: script.turn_on
+            target:
+              entity_id: script.phase10_kommentar
+            data:
+              variables:
+                anlass: runde
+      - variables:
+          antwort:
+            text: >
+              Runde gespeichert. {{ 'Das Spiel ist vorbei!' if fertig
+                 else 'Jetzt gibt ' ~ states('input_text.phase10_name_' ~ (states('input_number.phase10_geber') | int(1))) ~ '.' }}
+      - stop: ""
+        response_variable: antwort
+
+  phase10_rueckgaengig:
+    alias: Phase 10 – Letzte Runde rückgängig
+    icon: mdi:undo
+    mode: single
+    sequence:
+      - variables:
+          u: "{{ states('input_text.phase10_undo') }}"
+      - condition: template
+        value_template: "{{ u not in ['', 'unknown', 'unavailable'] }}"
+      - variables:
+          # HA wandelt den JSON-Text beim Setzen von u schon selbst in ein Dict um
+          d: "{{ u if u is mapping else u | from_json }}"
+      # Spiel ist beendet: nur zurücknehmen, wenn der letzte Archiv-Eintrag zu diesem Puffer passt
+      # (k = [Datum, Runden]); sonst würde z. B. nach einem Aufräumen eine alte Partie gelöscht
+      - variables:
+          letzter: "{{ (state_attr('sensor.phase10', 'archiv') or [{}])[-1] }}"
+      - if: >
+          {{ is_state('input_boolean.phase10_laeuft', 'off') and not (d.k is defined
+             and letzter.d is defined and letzter.d == d.k[0] and letzter.r | int(-1) == d.k[1] | int) }}
+        then:
+          - action: input_text.set_value
+            target:
+              entity_id: input_text.phase10_undo
+            data:
+              value: ""
+          - stop: "Undo-Puffer passt nicht zum Archiv, nichts zurückgenommen"
+      - if: "{{ is_state('input_boolean.phase10_laeuft', 'off') }}"
+        then:
+          # Spiel war beendet -> Archiv-Eintrag zurücknehmen und Spiel wieder öffnen
+          - event: phase10_log
+            event_data:
+              typ: archiv_undo
+          - action: input_boolean.turn_on
+            target:
+              entity_id: input_boolean.phase10_laeuft
+          - if: "{{ d.t | default(false) }}"
+            then:
+              - action: script.phase10_tv
+          - if: "{{ d.x | default(false) }}"
+            then:
+              # Von Hand beendet: nur wieder öffnen, die letzte Runde bleibt stehen
+              - action: input_text.set_value
+                target:
+                  entity_id: input_text.phase10_undo
+                data:
+                  value: "{{ {'s': d.s, 'g': d.g, 'r': d.r} | to_json if d.s is defined else '' }}"
+              - event: phase10_log
+                event_data:
+                  typ: kommentar
+                  text: "↩️ Spiel geht weiter! Runde {{ states('input_number.phase10_runde') | int }}."
+              - stop: "Spiel wieder geöffnet"
+      - repeat:
+          for_each: "{{ d.s }}"
+          sequence:
+            - action: input_number.set_value
+              target:
+                entity_id: "input_number.phase10_punkte_{{ repeat.index }}"
+              data:
+                value: "{{ repeat.item[0] }}"
+            - action: input_number.set_value
+              target:
+                entity_id: "input_number.phase10_phase_{{ repeat.index }}"
+              data:
+                value: "{{ repeat.item[1] }}"
+      - action: input_number.set_value
+        target:
+          entity_id: input_number.phase10_geber
+        data:
+          value: "{{ d.g }}"
+      - action: input_number.set_value
+        target:
+          entity_id: input_number.phase10_runde
+        data:
+          value: "{{ d.r }}"
+      - action: input_text.set_value
+        target:
+          entity_id: input_text.phase10_undo
+        data:
+          value: ""
+      - event: phase10_log
+        event_data:
+          typ: undo
+      - event: phase10_log
+        event_data:
+          typ: kommentar
+          text: "↩️ Letzte Runde zurückgenommen. Bitte neu eingeben."
+
+  phase10_spiel_beenden:
+    alias: Phase 10 – Spiel beenden
+    icon: mdi:flag-checkered
+    mode: single
+    fields:
+      grund:
+        name: Grund
+        default: abgebrochen
+        selector:
+          select:
+            options: [abgebrochen, fertig]
+    sequence:
+      - condition: state
+        entity_id: input_boolean.phase10_laeuft
+        state: "on"
+      - variables:
+          n: "{{ states('input_number.phase10_anzahl') | int(0) }}"
+          endstand: >
+            {%- set ns = namespace(l=[]) -%}
+            {%- for i in range(1, n + 1) -%}
+              {%- set ns.l = ns.l + [{'n': states('input_text.phase10_name_' ~ i),
+                 'ph': states('input_number.phase10_phase_' ~ i) | int(1),
+                 'pk': states('input_number.phase10_punkte_' ~ i) | int(0)}] -%}
+            {%- endfor -%}
+            {%- set out = namespace(l=[]) -%}
+            {%- for p in ns.l | sort(attribute='pk') | sort(attribute='ph', reverse=true) -%}
+              {%- set out.l = out.l + [[p.n, p.ph, p.pk]] -%}
+            {%- endfor -%}
+            {{ out.l }}
+      - event: phase10_log
+        event_data:
+          typ: archiv
+          spiel:
+            d: "{{ now().date() | string }}"
+            st: "{{ grund | default('abgebrochen') }}"
+            r: "{{ states('input_number.phase10_runde') | int(1) - 1 }}"
+            e: "{{ endstand }}"
+      # Undo-Puffer markieren: x = von Hand beendet (Rückgängig öffnet nur wieder),
+      # t = TV-Anzeige war an (wird beim Rückgängig wieder eingeschaltet)
+      - action: input_text.set_value
+        target:
+          entity_id: input_text.phase10_undo
+        data:
+          value: >
+            {%- set u = states('input_text.phase10_undo') -%}
+            {%- set d = u | from_json if u not in ['', 'unknown', 'unavailable'] else {} -%}
+            {{ dict(d, x=(grund | default('abgebrochen')) != 'fertig', t=is_state('input_boolean.phase10_tv', 'on'),
+                    k=[now().date() | string, states('input_number.phase10_runde') | int(1) - 1]) | to_json }}
+      - action: input_boolean.turn_off
+        target:
+          entity_id: input_boolean.phase10_laeuft
+      - event: phase10_log
+        event_data:
+          typ: kommentar
+          text: "🏆 {{ endstand[0][0] }} gewinnt!"
+      - action: script.phase10_kommentar
+        data:
+          anlass: "{{ 'ende' if grund | default('abgebrochen') == 'fertig' else 'abbruch' }}"
+      # Endstand bleibt noch ca. 10 Minuten auf dem TV, dann kein Re-Cast mehr
+      - action: input_boolean.turn_off
+        target:
+          entity_id: input_boolean.phase10_tv
+
+  phase10_kommentar:
+    alias: Phase 10 – KI-Kommentar
+    icon: mdi:robot-happy
+    mode: restart
+    fields:
+      anlass:
+        default: runde
+        selector:
+          select:
+            options: [start, runde, ende, abbruch]
+    sequence:
+      - variables:
+          n: "{{ states('input_number.phase10_anzahl') | int(0) }}"
+          stand: >
+            {% for i in range(1, n + 1) %}{{ states('input_text.phase10_name_' ~ i) }}: Phase {{ states('input_number.phase10_phase_' ~ i) | int }}{{ ' (alle 10 geschafft)' if states('input_number.phase10_phase_' ~ i) | int == 11 }}, {{ states('input_number.phase10_punkte_' ~ i) | int }} Punkte{{ ' [gibt als Nächstes]' if states('input_number.phase10_geber') | int == i }}
+            {% endfor %}
+          runden: "{{ (state_attr('sensor.phase10', 'runden') or [])[-4:] | to_json }}"
+          archiv: "{{ (state_attr('sensor.phase10', 'archiv') or [])[-15:] | to_json }}"
+      - action: ai_task.generate_data
+        continue_on_error: true
+        response_variable: ki
+        data:
+          task_name: Phase 10 Kommentar
+          entity_id: ai_task.claude_ai_task
+          instructions: >
+            Du bist der humorvolle Spielkommentator für einen Familien-Spieleabend Phase 10
+            bei Familie Martens. Schreib EINEN kurzen, freundlich-frechen Satz auf Deutsch
+            (maximal 160 Zeichen, gern ein Emoji), der auf dem Fernseher angezeigt wird.
+            Anlass: {{ anlass }} (start = Spielbeginn, runde = nach einer Runde, ende = jemand hat Phase 10 geschafft und gewinnt,
+            abbruch = das Spiel wurde HEUTE vorzeitig abgebrochen und nach Wertung entschieden: höchste Phase, dann wenigste Punkte;
+            sag dann nicht, dass es diesmal bis zum Schluss ging).
+            Ziehe wenn möglich Vergleiche zu früheren Partien (Siege, Revanche, Punkte, Aufholjagd).
+            Niemals gemein werden. Nur der Satz, keine Anführungszeichen.
+
+            Aktueller Stand (Runde {{ states('input_number.phase10_runde') | int }}):
+            {{ stand }}
+            Letzte Runden (z = Spieler, p = Punkte, ph = Phase geschafft, aus = hat ausgemacht): {{ runden }}
+            Frühere Partien (d = Datum, r = Runden, e = Endstand [Name, Phase, Punkte], erster = Sieger): {{ archiv }}
+      - if: "{{ ki is defined and ki.data is defined and ki.data | string | length > 0 }}"
+        then:
+          - event: phase10_log
+            event_data:
+              typ: kommentar
+              text: "{{ ki.data | string | truncate(250) }}"
+
+  phase10_tv:
+    alias: Phase 10 – Auf TV anzeigen
+    icon: mdi:cast
+    mode: single
+    sequence:
+      - action: input_boolean.turn_on
+        target:
+          entity_id: input_boolean.phase10_tv
+      - action: cast.show_lovelace_view
+        data:
+          entity_id: media_player.chromecast4824
+          dashboard_path: phase-10
+          view_path: tv
+
+# ------------------------------------------------------------
+# Chromecast beendet die Anzeige nach ca. 10 min -> alle 9 min neu casten
+# ------------------------------------------------------------
+automation:
+  - id: phase10_tv_keepalive
+    alias: Spiel – Phase 10 TV-Anzeige wachhalten
+    mode: single
+    triggers:
+      - trigger: time_pattern
+        minutes: "/9"
+    conditions:
+      - condition: state
+        entity_id: input_boolean.phase10_tv
+        state: "on"
+      - condition: state
+        entity_id: input_boolean.phase10_laeuft
+        state: "on"
+    actions:
+      - action: cast.show_lovelace_view
+        data:
+          entity_id: media_player.chromecast4824
+          dashboard_path: phase-10
+          view_path: tv
+
+# ------------------------------------------------------------
+# Sprachsteuerung (Assist) – Sätze in custom_sentences/de/phase10.yaml
+# ------------------------------------------------------------
+intent_script:
+  Phase10Punkte:
+    action:
+      - action: script.phase10_eingabe
+        data:
+          name: "{{ name }}"
+          punkte: "{{ punkte | int(0) }}"
+          geschafft: "{{ geschafft | default(false) }}"
+          aus: false
+        response_variable: r
+      - stop: ""
+        response_variable: r
+    speech:
+      text: "{{ action_response.text }}"
+  Phase10Aus:
+    action:
+      - action: script.phase10_eingabe
+        data:
+          name: "{{ name }}"
+          aus: true
+        response_variable: r
+      - stop: ""
+        response_variable: r
+    speech:
+      text: "{{ action_response.text }}"
+  Phase10Speichern:
+    action:
+      - action: script.phase10_runde_speichern
+        response_variable: r
+      - stop: ""
+        response_variable: r
+    speech:
+      text: "{{ action_response.text if action_response is defined and action_response.text is defined else 'Erledigt.' }}"
+  Phase10Rueckgaengig:
+    action:
+      - action: script.phase10_rueckgaengig
+    speech:
+      text: "Letzte Runde zurückgenommen."
+  Phase10Geber:
+    speech:
+      text: >
+        {% if is_state('input_boolean.phase10_laeuft', 'on') %}
+        {{ states('input_text.phase10_name_' ~ (states('input_number.phase10_geber') | int(1))) }} gibt, Runde {{ states('input_number.phase10_runde') | int }}.
+        {% else %}Gerade läuft kein Phase-10-Spiel.{% endif %}
+  Phase10Stand:
+    speech:
+      text: >
+        {% set n = states('input_number.phase10_anzahl') | int(0) %}
+        {% set ns = namespace(l=[]) %}
+        {% for i in range(1, n + 1) %}{% set ns.l = ns.l + [{'n': states('input_text.phase10_name_' ~ i), 'ph': states('input_number.phase10_phase_' ~ i) | int(1), 'pk': states('input_number.phase10_punkte_' ~ i) | int(0)}] %}{% endfor %}
+        {% for p in ns.l | sort(attribute='pk') | sort(attribute='ph', reverse=true) %}{{ p.n }} Phase {{ p.ph }} mit {{ p.pk }} Punkten. {% endfor %}
+  Phase10TV:
+    action:
+      - action: script.phase10_tv
+    speech:
+      text: "Phase 10 kommt auf den Fernseher."

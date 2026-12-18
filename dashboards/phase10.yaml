@@ -1,0 +1,435 @@
+# Dashboard "Phase 10" (URL: phase-10)
+# Anlegen: Einstellungen > Dashboards > Dashboard hinzufügen > "Neues Dashboard von Grund auf",
+# Titel "Phase 10", URL "phase-10" > öffnen > Stift > ⋮ > Raw-Konfigurationseditor > alles hier einfügen.
+# Braucht custom:button-card (HACS). Optional für die Schreibschrift: Dashboard-Ressource
+# https://fonts.googleapis.com/css2?family=Kaushan+Script&display=swap als Stylesheet.
+title: Phase 10
+button_card_templates:
+  # Spieltisch im Look der alten Ravensburger-Ausgabe (schwarzer Grund, Punkterahmen,
+  # weiße Karten mit farbigen Eck-Laschen). Braucht custom:button-card (HACS).
+  # variables.tv: true = TV (mit Seitenleiste Verlauf/Statistik), false = Tablet
+  phase10_tisch:
+    entity: sensor.phase10
+    show_name: false
+    show_icon: false
+    show_state: false
+    tap_action:
+      action: none
+    hold_action:
+      action: none
+    variables:
+      tv: true
+    triggers_update:
+      - input_number.phase10_anzahl
+      - input_number.phase10_geber
+      - input_number.phase10_runde
+      - input_boolean.phase10_laeuft
+      - input_text.phase10_name_1
+      - input_number.phase10_punkte_1
+      - input_number.phase10_phase_1
+      - input_text.phase10_name_2
+      - input_number.phase10_punkte_2
+      - input_number.phase10_phase_2
+      - input_text.phase10_name_3
+      - input_number.phase10_punkte_3
+      - input_number.phase10_phase_3
+      - input_text.phase10_name_4
+      - input_number.phase10_punkte_4
+      - input_number.phase10_phase_4
+      - input_text.phase10_name_5
+      - input_number.phase10_punkte_5
+      - input_number.phase10_phase_5
+      - input_text.phase10_name_6
+      - input_number.phase10_punkte_6
+      - input_number.phase10_phase_6
+    styles:
+      card:
+        - background: "#0b0b0b"
+        - padding: 0
+        - border: none
+        - border-radius: 0
+        - box-shadow: none
+      grid:
+        - grid-template-areas: '"inhalt"'
+        - grid-template-columns: 1fr
+        - grid-template-rows: 1fr
+      custom_fields:
+        inhalt:
+          - width: 100%
+          - text-align: left
+    custom_fields:
+      inhalt: |
+        [[[
+          const st = (e, d = '') => (states[e] ? states[e].state : d);
+          const num = (e, d = 0) => { const v = parseFloat(st(e)); return isNaN(v) ? d : v; };
+          const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+          // Farben aus Carstens Kartenscan (18.12.2026): Orange, Gelb, Grün, Lila = Zahlenkarten, Blau = Sonderkarten, Rot = Schachtel
+          const farben = ['#f66c30', '#f7c63f', '#38b244', '#958abb', '#0ea7d8', '#e2261c'];
+          const aufgaben = ['', '2 Drillinge', '1 Drilling + 1 Viererfolge', '1 Vierling + 1 Viererfolge',
+            '1 Siebenerfolge', '1 Achterfolge', '1 Neunerfolge', '2 Vierlinge', '7 Karten einer Farbe',
+            '1 Fünfling + 1 Zwilling', '1 Fünfling + 1 Drilling', 'alle Phasen geschafft'];
+          const n = num('input_number.phase10_anzahl');
+          const geber = num('input_number.phase10_geber', 1);
+          const runde = num('input_number.phase10_runde', 1);
+          const laeuft = st('input_boolean.phase10_laeuft') === 'on';
+          const sensor = states['sensor.phase10'];
+          const attr = sensor ? sensor.attributes : {};
+          const tv = variables.tv !== false;
+
+          const sp = [];
+          for (let i = 1; i <= n; i++) {
+            sp.push({i, name: st('input_text.phase10_name_' + i), pk: num('input_number.phase10_punkte_' + i),
+                     ph: num('input_number.phase10_phase_' + i, 1), farbe: farben[i - 1]});
+          }
+          const rang = [...sp].sort((a, b) => b.ph - a.ph || a.pk - b.pk);
+          rang.forEach((p, k) => { p.platz = k + 1; });
+
+          let karten = '';
+          for (const p of sp) {
+            const z = p.ph >= 11 ? '✓' : p.ph;
+            const ecke = (pos) => `<div class="ecke ${pos}">${z}</div>`;
+            karten += `
+            <div class="karte${p.platz === 1 ? ' fuehrt' : ''}" style="--c:${p.farbe}">
+              ${ecke('tl')}${ecke('tr')}${ecke('bl')}${ecke('br')}
+              ${laeuft && p.i === geber ? '<div class="gibt">★ gibt</div>' : ''}
+              <div class="oval"><span class="ph">PHASE</span><span class="zahl">${z}</span><span class="ph kopf180">PHASE</span></div>
+              <div class="name"><span class="rang">${p.platz}.</span> ${esc(p.name)}</div>
+              <div class="pkt">${p.pk} Punkte</div>
+              <div class="aufg">${aufgaben[Math.min(p.ph, 11)]}</div>
+            </div>`;
+          }
+          if (!n) karten = '<div class="leer">Noch kein Spiel. Am Tablet „Neues Spiel starten“.</div>';
+
+          const geberName = n ? esc(st('input_text.phase10_name_' + geber)) : '';
+          const kopf = laeuft
+            ? `Runde ${runde} · <b>${geberName}</b> gibt`
+            : (n ? `Endstand · <b>${esc(rang[0].name)}</b> gewinnt` : 'Spieleabend');
+
+          let seite = '';
+          if (tv) {
+            const runden = (attr.runden || []).slice(-6).reverse();
+            let verlauf = '';
+            for (const r of runden) {
+              const zellen = r.z.map((name, k) => {
+                const w = name === r.aus;
+                return `<span class="${w ? 'w' : (r.ph[k] ? 'ok' : '')}">${esc(name)} ${w ? 'W' : r.p[k]}</span>`;
+              }).join(' ');
+              verlauf += `<div class="rz"><b>R${r.nr}</b> ${zellen}</div>`;
+            }
+            const archiv = attr.archiv || [];
+            const s = {};
+            for (const g of archiv) {
+              for (const e of g.e) {
+                const x = s[e[0]] || (s[e[0]] = {n: e[0], sp: 0, w: 0, pk: 0, rd: 0});
+                x.sp++; x.pk += e[2]; x.rd += g.r;
+                if (g.e[0][0] === e[0]) x.w++;
+              }
+            }
+            const zeilen = Object.values(s)
+              .map((x) => ({...x, ppr: x.rd ? Math.round(x.pk / x.rd * 10) / 10 : 0}))
+              .sort((a, b) => b.w - a.w || a.ppr - b.ppr)
+              .map((x) => `<tr><td>${esc(x.n)}</td><td>${x.sp}</td><td>${x.w}</td><td>${String(x.ppr).replace('.', ',')}</td></tr>`)
+              .join('');
+            seite = `
+            <div class="seite">
+              <div class="box"><div class="titel">Letzte Runden</div>${verlauf || '<div class="rz">noch keine</div>'}</div>
+              <div class="box"><div class="titel">Statistik · ${archiv.length} Partien</div>
+                <table><tr><th></th><th>Partien</th><th>Siege</th><th>Ø/Runde</th></tr>${zeilen}</table></div>
+            </div>`;
+          }
+
+          const kommentar = attr.kommentar ? `<div class="blase">${esc(attr.kommentar)}</div>` : '';
+
+          return `
+          <style>
+            .tisch{display:flex;gap:2vw;padding:1.6vw;border:.5vw dotted #4a4a4a;border-radius:1vw;min-height:${tv ? '88vh' : 'auto'};box-sizing:border-box}
+            .haupt{flex:1;display:flex;flex-direction:column;gap:1.4vw;min-width:0}
+            .kopf{display:flex;align-items:baseline;gap:2vw;flex-wrap:wrap}
+            .logo{font-family:'Kaushan Script','Segoe Script','Brush Script MT',cursive;font-style:italic;font-weight:700;
+                  font-size:${tv ? '5vw' : '2.6rem'};color:#f7c623;line-height:1;
+                  text-shadow:.04em .04em 0 #7a1d12}
+            .streifen{height:.5vw;min-height:4px;width:${tv ? '14vw' : '120px'};border-radius:.3vw;
+                  background:linear-gradient(90deg,#5b4ba8 0 25%,#e2261c 25% 50%,#f7c623 50% 75%,#1e9a3c 75%)}
+            .info{font-family:Arial,Helvetica,sans-serif;color:#eee;font-size:${tv ? '1.8vw' : '1.2rem'}}
+            .info b{color:#f7c623}
+            .reihe{display:flex;gap:1.4vw;flex-wrap:${tv ? 'nowrap' : 'wrap'}}
+            .karte{position:relative;background:#fdfdfb;border-radius:${tv ? '1.2vw' : '14px'};
+                  flex:1 1 0;min-width:${tv ? '8vw' : '120px'};max-width:${tv ? '13vw' : '160px'};aspect-ratio:2/3;box-shadow:0 .4vw 1vw rgba(0,0,0,.6);
+                  display:flex;flex-direction:column;align-items:center;justify-content:center;color:#222;
+                  font-family:Arial,Helvetica,sans-serif;overflow:hidden}
+            .karte.fuehrt{box-shadow:0 0 0 .35vw #f7c623,0 .4vw 1.4vw rgba(247,198,35,.5)}
+            .ecke{position:absolute;width:27%;height:15%;background:var(--c);color:#fff;font-weight:900;
+                  font-family:Rockwell,'Clarendon','Roboto Slab',Georgia,serif;-webkit-text-stroke:.045em rgba(0,0,0,.55);
+                  display:flex;align-items:center;justify-content:flex-start;padding-left:5%;box-sizing:border-box;font-size:${tv ? '2vw' : '1.35rem'}}
+            .tl{top:0;left:0;clip-path:polygon(0 0,100% 0,80% 100%,0 100%)}.tr{top:0;right:0;justify-content:flex-end;padding:0 5% 0 0;clip-path:polygon(0 0,100% 0,100% 100%,20% 100%)}
+            .bl{bottom:0;left:0;transform:rotate(180deg);justify-content:flex-end;padding:0 5% 0 0;clip-path:polygon(0 0,100% 0,100% 100%,20% 100%)}.br{bottom:0;right:0;transform:rotate(180deg);clip-path:polygon(0 0,100% 0,80% 100%,0 100%)}
+            .rang{color:#888;font-weight:700}
+            .alt-platz{position:absolute;top:7%;left:0;right:0;text-align:center;font-weight:700;color:#666;font-size:${tv ? '1.2vw' : '.9rem'}}
+            .gibt{position:absolute;bottom:4%;left:0;right:0;margin:auto;width:fit-content;background:#0ea7d8;color:#fff;
+                  border-radius:1vw;padding:.1vw .8vw;font-size:${tv ? '.9vw' : '.75rem'};font-weight:700;text-transform:uppercase}
+            .oval{border:.32vw dotted #b4bcbe;border-radius:50%;width:56%;aspect-ratio:1/1;display:flex;flex-direction:column;
+                  align-items:center;justify-content:center;margin-top:24%}
+            .ph{font-family:'Arial Narrow','Roboto Condensed',Arial,sans-serif;font-stretch:condensed;font-size:${tv ? '.85vw' : '.65rem'};letter-spacing:.08em;color:#111;font-weight:700}
+            .kopf180{transform:rotate(180deg)}
+            .zahl{font-size:${tv ? '3.6vw' : '2.4rem'};font-weight:900;color:var(--c);line-height:1}
+            .name{font-weight:800;font-size:${tv ? '1.5vw' : '1.05rem'};margin-top:4%}
+            .pkt{font-size:${tv ? '1.1vw' : '.85rem'};color:#333}
+            .aufg{font-size:${tv ? '.8vw' : '.65rem'};color:#777;text-align:center;padding:0 24%;margin-bottom:22%;min-height:2.2em}
+            .blase{position:relative;background:#fbfaf6;color:#222;border-radius:1.2vw;padding:1vw 1.6vw;
+                  font-size:${tv ? '1.8vw' : '1.1rem'};font-family:Arial,Helvetica,sans-serif;max-width:60vw;margin-top:auto}
+            .blase:after{content:'';position:absolute;left:3vw;top:-1vw;border:1vw solid transparent;border-bottom-color:#fbfaf6;border-top:0}
+            .seite{width:26vw;display:flex;flex-direction:column;gap:1.4vw;font-family:Arial,Helvetica,sans-serif}
+            .box{border:.25vw dotted #4a4a4a;border-radius:1vw;padding:1vw;color:#ddd}
+            .titel{color:#f7c623;font-weight:700;font-size:1.4vw;margin-bottom:.6vw}
+            .rz{font-size:1vw;margin:.35vw 0;line-height:1.4}
+            .rz span{margin-right:.5vw}.rz .ok{color:#7fd88f}.rz .w{color:#f7c623;font-weight:700}
+            table{width:100%;border-collapse:collapse;font-size:1.05vw;color:#ddd}
+            th{color:#999;font-weight:400;text-align:right}td{text-align:right;padding:.25vw 0;border-top:1px solid #333}
+            td:first-child,th:first-child{text-align:left}
+            .leer{color:#aaa;font-size:1.6vw;padding:3vw 0}
+          </style>
+          <div class="tisch">
+            <div class="haupt">
+              <div class="kopf"><div><div class="logo">Phase 10</div><div class="streifen"></div></div><div class="info">${kopf}</div></div>
+              <div class="reihe">${karten}</div>
+              ${kommentar}
+            </div>
+            ${seite}
+          </div>`;
+        ]]]
+views:
+  # ---------------- Tablet: Eingabe ----------------
+  - title: Eingabe
+    path: eingabe
+    icon: mdi:cards-playing
+    cards:
+      - type: custom:button-card
+        template: phase10_tisch
+        variables:
+          tv: false
+      - type: conditional
+        conditions:
+          - condition: numeric_state
+            entity: input_number.phase10_anzahl
+            above: 0.5
+        card:
+          type: vertical-stack
+          cards:
+            - type: markdown
+              content: >-
+                ### {{ states('input_text.phase10_name_1') }}{{ ' 🃏' if states('input_number.phase10_geber') | int == 1 else '' }}
+                · Phase {{ states('input_number.phase10_phase_1') | int }} · {{ states('input_number.phase10_punkte_1') | int }} Pkt.
+            - type: entities
+              state_color: true
+              entities:
+                - entity: input_number.phase10_eingabe_1
+                  name: Punkte dieser Runde
+                - entity: input_boolean.phase10_geschafft_1
+                  name: Phase geschafft
+                - entity: input_boolean.phase10_aus_1
+                  name: Hat ausgemacht (0 Punkte)
+      - type: conditional
+        conditions:
+          - condition: numeric_state
+            entity: input_number.phase10_anzahl
+            above: 1.5
+        card:
+          type: vertical-stack
+          cards:
+            - type: markdown
+              content: >-
+                ### {{ states('input_text.phase10_name_2') }}{{ ' 🃏' if states('input_number.phase10_geber') | int == 2 else '' }}
+                · Phase {{ states('input_number.phase10_phase_2') | int }} · {{ states('input_number.phase10_punkte_2') | int }} Pkt.
+            - type: entities
+              state_color: true
+              entities:
+                - entity: input_number.phase10_eingabe_2
+                  name: Punkte dieser Runde
+                - entity: input_boolean.phase10_geschafft_2
+                  name: Phase geschafft
+                - entity: input_boolean.phase10_aus_2
+                  name: Hat ausgemacht (0 Punkte)
+      - type: conditional
+        conditions:
+          - condition: numeric_state
+            entity: input_number.phase10_anzahl
+            above: 2.5
+        card:
+          type: vertical-stack
+          cards:
+            - type: markdown
+              content: >-
+                ### {{ states('input_text.phase10_name_3') }}{{ ' 🃏' if states('input_number.phase10_geber') | int == 3 else '' }}
+                · Phase {{ states('input_number.phase10_phase_3') | int }} · {{ states('input_number.phase10_punkte_3') | int }} Pkt.
+            - type: entities
+              state_color: true
+              entities:
+                - entity: input_number.phase10_eingabe_3
+                  name: Punkte dieser Runde
+                - entity: input_boolean.phase10_geschafft_3
+                  name: Phase geschafft
+                - entity: input_boolean.phase10_aus_3
+                  name: Hat ausgemacht (0 Punkte)
+      - type: conditional
+        conditions:
+          - condition: numeric_state
+            entity: input_number.phase10_anzahl
+            above: 3.5
+        card:
+          type: vertical-stack
+          cards:
+            - type: markdown
+              content: >-
+                ### {{ states('input_text.phase10_name_4') }}{{ ' 🃏' if states('input_number.phase10_geber') | int == 4 else '' }}
+                · Phase {{ states('input_number.phase10_phase_4') | int }} · {{ states('input_number.phase10_punkte_4') | int }} Pkt.
+            - type: entities
+              state_color: true
+              entities:
+                - entity: input_number.phase10_eingabe_4
+                  name: Punkte dieser Runde
+                - entity: input_boolean.phase10_geschafft_4
+                  name: Phase geschafft
+                - entity: input_boolean.phase10_aus_4
+                  name: Hat ausgemacht (0 Punkte)
+      - type: conditional
+        conditions:
+          - condition: numeric_state
+            entity: input_number.phase10_anzahl
+            above: 4.5
+        card:
+          type: vertical-stack
+          cards:
+            - type: markdown
+              content: >-
+                ### {{ states('input_text.phase10_name_5') }}{{ ' 🃏' if states('input_number.phase10_geber') | int == 5 else '' }}
+                · Phase {{ states('input_number.phase10_phase_5') | int }} · {{ states('input_number.phase10_punkte_5') | int }} Pkt.
+            - type: entities
+              state_color: true
+              entities:
+                - entity: input_number.phase10_eingabe_5
+                  name: Punkte dieser Runde
+                - entity: input_boolean.phase10_geschafft_5
+                  name: Phase geschafft
+                - entity: input_boolean.phase10_aus_5
+                  name: Hat ausgemacht (0 Punkte)
+      - type: conditional
+        conditions:
+          - condition: numeric_state
+            entity: input_number.phase10_anzahl
+            above: 5.5
+        card:
+          type: vertical-stack
+          cards:
+            - type: markdown
+              content: >-
+                ### {{ states('input_text.phase10_name_6') }}{{ ' 🃏' if states('input_number.phase10_geber') | int == 6 else '' }}
+                · Phase {{ states('input_number.phase10_phase_6') | int }} · {{ states('input_number.phase10_punkte_6') | int }} Pkt.
+            - type: entities
+              state_color: true
+              entities:
+                - entity: input_number.phase10_eingabe_6
+                  name: Punkte dieser Runde
+                - entity: input_boolean.phase10_geschafft_6
+                  name: Phase geschafft
+                - entity: input_boolean.phase10_aus_6
+                  name: Hat ausgemacht (0 Punkte)
+      - type: grid
+        columns: 2
+        square: false
+        cards:
+          - type: button
+            name: Runde speichern
+            icon: mdi:content-save
+            tap_action:
+              action: perform-action
+              perform_action: script.phase10_runde_speichern
+              confirmation:
+                text: Runde wirklich speichern?
+          - type: button
+            name: Letzte Runde rückgängig
+            icon: mdi:undo
+            tap_action:
+              action: perform-action
+              perform_action: script.phase10_rueckgaengig
+              confirmation:
+                text: Letzte Runde zurücknehmen?
+          - type: button
+            name: Auf TV zeigen
+            icon: mdi:cast
+            tap_action:
+              action: perform-action
+              perform_action: script.phase10_tv
+          - type: button
+            name: Spiel beenden
+            icon: mdi:flag-checkered
+            tap_action:
+              action: perform-action
+              perform_action: script.phase10_spiel_beenden
+              data:
+                grund: abgebrochen
+              confirmation:
+                text: Spiel jetzt beenden und werten (höchste Phase, dann wenigste Punkte)?
+      - type: entities
+        title: Neues Spiel
+        entities:
+          - entity: script.phase10_neues_spiel
+            name: Neues Spiel starten (antippen, Spieler eingeben)
+
+  # ---------------- TV (Chromecast, 16:9) ----------------
+  - title: TV
+    path: tv
+    icon: mdi:television
+    type: panel
+    background: "#0b0b0b"
+    cards:
+      - type: custom:button-card
+        template: phase10_tisch
+        variables:
+          tv: true
+
+  # ---------------- Statistik (Tablet) ----------------
+  - title: Statistik
+    path: statistik
+    icon: mdi:chart-bar
+    cards:
+      - type: markdown
+        content: |-
+          {%- set a = state_attr('sensor.phase10', 'archiv') or [] -%}
+          {%- set ns = namespace(names=[]) -%}
+          {%- for g in a %}{% for e in g.e %}{% if e[0] not in ns.names %}{% set ns.names = ns.names + [e[0]] %}{% endif %}{% endfor %}{% endfor -%}
+          {%- set rows = namespace(l=[]) -%}
+          {%- for n in ns.names -%}
+            {%- set s = namespace(sp=0, w=0, pk=0, rd=0) -%}
+            {%- for g in a -%}{%- for e in g.e if e[0] == n -%}
+              {%- set s.sp = s.sp + 1 %}{% set s.pk = s.pk + e[2] %}{% set s.rd = s.rd + g.r -%}
+              {%- if g.e[0][0] == n %}{% set s.w = s.w + 1 %}{% endif -%}
+            {%- endfor %}{% endfor -%}
+            {%- set rows.l = rows.l + [{'n': n, 'sp': s.sp, 'w': s.w, 'ppr': (s.pk / s.rd) | round(1) if s.rd else 0}] -%}
+          {%- endfor -%}
+          ### 📊 Statistik ({{ a | count }} Partien)
+
+          | Spieler | Partien | Siege | Ø Pkt./Runde |
+          |:--|--:|--:|--:|
+          {% for r in rows.l | sort(attribute='ppr') | sort(attribute='w', reverse=true) -%}
+          | {{ r.n }} | {{ r.sp }} | {{ r.w }} | {{ r.ppr }} |
+          {% endfor %}
+      - type: markdown
+        content: |-
+          ### 🗂️ Letzte Partien
+          {%- set a = (state_attr('sensor.phase10', 'archiv') or [])[-10:] | reverse | list %}
+
+          {% for g in a -%}
+          **{{ g.d }}** ({{ g.r }} Runden, {{ g.st }}): 🏆 {{ g.e[0][0] }}{% for e in g.e[1:] %} · {{ e[0] }} P{{ e[1] }}/{{ e[2] }}{% endfor %}
+
+          {% endfor %}
+      - type: markdown
+        content: |-
+          ### Letzte Runden
+          {%- set r = (state_attr('sensor.phase10', 'runden') or [])[-6:] | reverse | list %}
+
+          {% for x in r -%}
+          **R{{ x.nr }}** ({{ x.geber }} gab): {% for name in x.z -%}
+          {{ name }} {{ 'W' if name == x.aus else x.p[loop.index0] }}{{ '✔' if x.ph[loop.index0] and name != x.aus else '' }}{{ ' · ' if not loop.last else '' }}
+          {%- endfor %}
+
+          {% endfor %}

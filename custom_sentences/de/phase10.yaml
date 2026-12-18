@@ -1,0 +1,51 @@
+# Ablage: /config/custom_sentences/de/phase10.yaml
+language: de
+intents:
+  Phase10Punkte:
+    data:
+      - sentences:
+          - "{name} [hat] {punkte} Punkte [und] [die] Phase geschafft"
+          - "{name} [hat] {punkte} [Punkte] [und] Phase [ist] durch"
+        slots:
+          geschafft: true
+      - sentences:
+          - "{name} [hat] {punkte} Punkte"
+          - "{name} [hat] {punkte} Punkte [und] [die] Phase nicht geschafft"
+        slots:
+          geschafft: false
+  Phase10Aus:
+    data:
+      - sentences:
+          - "{name} hat ausgemacht"
+          - "{name} ist raus"
+          - "{name} hat [die Runde] gewonnen"
+  Phase10Speichern:
+    data:
+      - sentences:
+          - "[Phase zehn] Runde speichern"
+          - "Runde [ist] fertig"
+  Phase10Rueckgaengig:
+    data:
+      - sentences:
+          - "[Phase zehn] [letzte] Runde rückgängig [machen]"
+  Phase10Geber:
+    data:
+      - sentences:
+          - "wer gibt [jetzt]"
+          - "wer [ist] [mit] (geben|Geber) [dran]"
+  Phase10Stand:
+    data:
+      - sentences:
+          - "wie steht [es bei] Phase zehn"
+          - "Phase zehn (Stand|Zwischenstand)"
+  Phase10TV:
+    data:
+      - sentences:
+          - "Phase zehn auf [den] (Fernseher|TV)"
+lists:
+  name:
+    wildcard: true
+  punkte:
+    range:
+      from: 0
+      to: 500
