@@ -1,6 +1,7 @@
 # ============================================================
 # Phase 10 – Punktezählung für Casa Martens
 # Ablage: /config/packages/phase10.yaml
+# Stand: 2026-12-18 (Undo-Fix nach Testspiel, KI-Anlass „abbruch“)
 # Konvention: phase10_phase_X = Phase, an der Spieler X gerade arbeitet
 #             (1..10, 11 = alle 10 Phasen geschafft)
 # ============================================================
@@ -538,7 +539,8 @@ script:
       - condition: template
         value_template: "{{ u not in ['', 'unknown', 'unavailable'] }}"
       - variables:
-          d: "{{ u | from_json }}"
+          # HA wandelt den JSON-Text beim Setzen von u schon selbst in ein Dict um
+          d: "{{ u if u is mapping else u | from_json }}"
       - if: "{{ is_state('input_boolean.phase10_laeuft', 'off') }}"
         then:
           # Spiel war beendet -> Archiv-Eintrag zurücknehmen und Spiel wieder öffnen
@@ -656,7 +658,7 @@ script:
           text: "🏆 {{ endstand[0][0] }} gewinnt!"
       - action: script.phase10_kommentar
         data:
-          anlass: ende
+          anlass: "{{ 'ende' if grund | default('abgebrochen') == 'fertig' else 'abbruch' }}"
       # Endstand bleibt noch ca. 10 Minuten auf dem TV, dann kein Re-Cast mehr
       - action: input_boolean.turn_off
         target:
@@ -671,7 +673,7 @@ script:
         default: runde
         selector:
           select:
-            options: [start, runde, ende]
+            options: [start, runde, ende, abbruch]
     sequence:
       - variables:
           n: "{{ states('input_number.phase10_anzahl') | int(0) }}"
@@ -690,7 +692,9 @@ script:
             Du bist der humorvolle Spielkommentator für einen Familien-Spieleabend Phase 10
             bei Familie Martens. Schreib EINEN kurzen, freundlich-frechen Satz auf Deutsch
             (maximal 160 Zeichen, gern ein Emoji), der auf dem Fernseher angezeigt wird.
-            Anlass: {{ anlass }} (start = Spielbeginn, runde = nach einer Runde, ende = Spielende mit Sieger).
+            Anlass: {{ anlass }} (start = Spielbeginn, runde = nach einer Runde, ende = jemand hat Phase 10 geschafft und gewinnt,
+            abbruch = das Spiel wurde HEUTE vorzeitig abgebrochen und nach Wertung entschieden: höchste Phase, dann wenigste Punkte;
+            sag dann nicht, dass es diesmal bis zum Schluss ging).
             Ziehe wenn möglich Vergleiche zu früheren Partien (Siege, Revanche, Punkte, Aufholjagd).
             Niemals gemein werden. Nur der Satz, keine Anführungszeichen.
 

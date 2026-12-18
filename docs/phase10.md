@@ -97,6 +97,7 @@ Alexa kann keine freien Zahlen an HA übergeben, darum läuft die Punkte-Eingabe
 
 ## Änderungen
 
+- 18.12.2026 (nach Testspiel): Rückgängig scheiterte mit „from_json got invalid input“, weil HA den Undo-Text in der Skript-Variable schon selbst in ein Dict umwandelt, jetzt abgefangen. KI-Spruch kennt den Anlass „abbruch“ (vorher schrieb sie bei Abbruch „diesmal bis zum Schluss“).
 - 18.12.2026: TV- und Tablet-Spieltisch im Look der alten Ravensburger-Ausgabe (button-card).
 - 18.12.2026: Undo-Puffer wird als JSON gespeichert (vorher Python-Darstellung, Rückgängig wäre gescheitert). Rückgängig nach „Spiel beenden“ öffnet nur wieder und schaltet die TV-Anzeige wieder ein. Altpartien-Startwert nur noch beim allerersten Start, nicht mehr bei leerem Archiv. Recorder-Ausschluss im Paket.
 - 16.12.2026: erste Fassung.
