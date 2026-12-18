@@ -1,9 +1,10 @@
 # =============================================================================
 # Weihnachtsbeleuchtung – Zeitplan
-# Stand: 2026-11-28, live in HA als UI-Automation und UI-Helfer:
+# Stand: 2026-12-18, live in HA als UI-Automation und UI-Helfer:
 #   automation.weihnachtsbeleuchtung_zeitplan (UI-id weihnachtsbeleuchtung_zeitplan)
 #   input_boolean.weihnachtsbeleuchtung_automatik (UI-Helfer, Schalter für die Saison)
 #   Label "Weihnachtsbeleuchtung" (label_id weihnachtsbeleuchtung)
+#   script.weihnachtsbaum_schalten (UI-Skript, Weihnachtsbaum per Broadlink-IR)
 #
 # Nutzung: In der UI eine neue Automation anlegen, "In YAML bearbeiten" und den
 #   Block unter automation: (ohne das führende "- ") einfügen. Helfer und Label in
@@ -16,6 +17,15 @@
 #   Steckdosen: nur das Label vergeben, an der Automation ändert sich nichts.
 #   homeassistant.turn_on/turn_off schaltet light und switch gemischt.
 #   Den Automatik-Schalter NICHT labeln, sonst schaltet die Automation ihn selbst aus.
+#
+# WEIHNACHTSBAUM (seit 2026-12-18): IR-Lichterkette am Broadlink
+#   remote.ir_remote_wohnbereich, angelernt als Gerät "Weihnachtsbaum" mit den
+#   Befehlen "An" und "Aus". Ein einzelner Befehl schaltet nicht alle Lichter,
+#   deshalb sendet script.weihnachtsbaum_schalten (UI-Skript) ihn 3× im Abstand
+#   von 1 s (num_repeats 3, delay_secs 1). Die Automation ruft das Skript parallel
+#   zum Label an bzw. aus. IR kennt keinen Zustand, der Baum hat also keine
+#   Entität mit an/aus und kann kein Label tragen. Von Hand: Skript mit
+#   befehl An oder Aus starten.
 #
 # AUSSEN (seit 2026-11-28): light.h702a (Govee Gartenlicht) trägt stattdessen das
 #   Label "Weihnachtsbeleuchtung außen" (label_id weihnachtsbeleuchtung_aussen) und
@@ -57,7 +67,8 @@ automation:
   - id: weihnachtsbeleuchtung_zeitplan
     alias: Weihnachtsbeleuchtung – Zeitplan
     description: >-
-      Schaltet alles mit dem Label „Weihnachtsbeleuchtung“ nach Zeitplan: an
+      Schaltet alles mit dem Label „Weihnachtsbeleuchtung“ und den Weihnachtsbaum
+      (Broadlink-IR, Skript weihnachtsbaum_schalten, 3× senden) nach Zeitplan: an
       Werktagen 05:00 bis Sonnenaufgang+1h und Sonnenuntergang−2h bis 22:00, an
       Wochenenden und Feiertagen (Workday Sensor, Bayern) 05:00 bis 22:00. Bei jedem
       Schaltzeitpunkt, nach dem HA-Start und beim Einschalten der Automatik wird der
@@ -121,10 +132,20 @@ automation:
                 target:
                   label_id: weihnachtsbeleuchtung
                 continue_on_error: true
+              - alias: Weihnachtsbaum per IR an (3x senden)
+                action: script.weihnachtsbaum_schalten
+                data:
+                  befehl: An
+                continue_on_error: true
         default:
           - action: homeassistant.turn_off
             target:
               label_id: weihnachtsbeleuchtung
+            continue_on_error: true
+          - alias: Weihnachtsbaum per IR aus (3x senden)
+            action: script.weihnachtsbaum_schalten
+            data:
+              befehl: Aus
             continue_on_error: true
 
   # Erinnerung Saisonende (UI-id weihnachtsbeleuchtung_erinnerung_saisonende):
@@ -266,3 +287,34 @@ automation:
             target:
               label_id: weihnachtsbeleuchtung_aussen
             continue_on_error: true
+
+script:
+  # UI-Skript (script.weihnachtsbaum_schalten), seit 2026-12-18
+  weihnachtsbaum_schalten:
+    alias: Weihnachtsbaum schalten
+    description: >-
+      Schaltet den Weihnachtsbaum per Broadlink-IR (Gerät „Weihnachtsbaum“, Befehle
+      „An“/„Aus“). Der Befehl wird 3× mit 1 s Abstand gesendet, weil sonst nicht
+      alle Lichter schalten.
+    icon: mdi:pine-tree
+    mode: queued
+    fields:
+      befehl:
+        name: Befehl
+        description: An oder Aus
+        required: true
+        default: An
+        selector:
+          select:
+            options:
+              - An
+              - Aus
+    sequence:
+      - action: remote.send_command
+        target:
+          entity_id: remote.ir_remote_wohnbereich
+        data:
+          device: Weihnachtsbaum
+          command: "{{ befehl }}"
+          num_repeats: 3
+          delay_secs: 1
