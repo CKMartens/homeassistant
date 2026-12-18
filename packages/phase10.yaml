@@ -207,6 +207,16 @@ input_number:
     mode: box
 
 # ------------------------------------------------------------
+# sensor.phase10 trägt Archiv + Rundenverlauf als Attribute -> nicht in die
+# Recorder-DB (Restore nach Neustart läuft unabhängig davon).
+# Packages hängen die Liste an ein evtl. vorhandenes recorder.exclude an.
+# ------------------------------------------------------------
+recorder:
+  exclude:
+    entities:
+      - sensor.phase10
+
+# ------------------------------------------------------------
 # Spielverlauf, Archiv und KI-Kommentar (bleibt über Neustarts erhalten)
 # ------------------------------------------------------------
 template:
@@ -233,7 +243,7 @@ template:
               {"d": "2026-11-29", "st": "abgebrochen", "r": 8, "e": [["Elke", 7, 155], ["Katja", 6, 260], ["Carsten", 5, 290], ["Jörg", 3, 410]]},
               {"d": "2026-12-13", "st": "abgebrochen", "r": 17, "e": [["Elke", 10, 585], ["Jörg", 10, 610], ["Carsten", 8, 710], ["Paul", 8, 720], ["Katja", 7, 775]]}
             ] -%}
-            {%- set a = this.attributes.archiv if this.attributes.archiv is defined and this.attributes.archiv | count > 0 else seed -%}
+            {%- set a = this.attributes.archiv if this.attributes.archiv is defined else seed -%}
             {%- set typ = trigger.event.data.typ -%}
             {%- if typ == 'archiv' -%}{{ (a + [trigger.event.data.spiel])[-80:] }}
             {%- elif typ == 'archiv_undo' -%}{{ a[:-1] }}
@@ -458,7 +468,7 @@ script:
         target:
           entity_id: input_text.phase10_undo
         data:
-          value: "{{ undo }}"
+          value: "{{ undo | to_json }}"
       - repeat:
           for_each: "{{ zeilen }}"
           sequence:
@@ -531,13 +541,29 @@ script:
           d: "{{ u | from_json }}"
       - if: "{{ is_state('input_boolean.phase10_laeuft', 'off') }}"
         then:
-          # Spiel war durch diese Runde beendet worden -> Archiv-Eintrag zurücknehmen
+          # Spiel war beendet -> Archiv-Eintrag zurücknehmen und Spiel wieder öffnen
           - event: phase10_log
             event_data:
               typ: archiv_undo
           - action: input_boolean.turn_on
             target:
               entity_id: input_boolean.phase10_laeuft
+          - if: "{{ d.t | default(false) }}"
+            then:
+              - action: script.phase10_tv
+          - if: "{{ d.x | default(false) }}"
+            then:
+              # Von Hand beendet: nur wieder öffnen, die letzte Runde bleibt stehen
+              - action: input_text.set_value
+                target:
+                  entity_id: input_text.phase10_undo
+                data:
+                  value: "{{ {'s': d.s, 'g': d.g, 'r': d.r} | to_json if d.s is defined else '' }}"
+              - event: phase10_log
+                event_data:
+                  typ: kommentar
+                  text: "↩️ Spiel geht weiter! Runde {{ states('input_number.phase10_runde') | int }}."
+              - stop: "Spiel wieder geöffnet"
       - repeat:
           for_each: "{{ d.s }}"
           sequence:
@@ -611,6 +637,16 @@ script:
             st: "{{ grund | default('abgebrochen') }}"
             r: "{{ states('input_number.phase10_runde') | int(1) - 1 }}"
             e: "{{ endstand }}"
+      # Undo-Puffer markieren: x = von Hand beendet (Rückgängig öffnet nur wieder),
+      # t = TV-Anzeige war an (wird beim Rückgängig wieder eingeschaltet)
+      - action: input_text.set_value
+        target:
+          entity_id: input_text.phase10_undo
+        data:
+          value: >
+            {%- set u = states('input_text.phase10_undo') -%}
+            {%- set d = u | from_json if u not in ['', 'unknown', 'unavailable'] else {} -%}
+            {{ dict(d, x=(grund | default('abgebrochen')) != 'fertig', t=is_state('input_boolean.phase10_tv', 'on')) | to_json }}
       - action: input_boolean.turn_off
         target:
           entity_id: input_boolean.phase10_laeuft

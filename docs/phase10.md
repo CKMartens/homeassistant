@@ -1,13 +1,15 @@
 # Phase 10 in Home Assistant – Installation
 
-Stand 16.12.2026. Dateien in diesem Ordner:
+Stand 18.12.2026. Dateien im Repo:
 
 | Datei | Ziel in HA |
 |---|---|
-| `packages/phase10.yaml` | `/config/packages/phase10.yaml` |
-| `custom_sentences/de/phase10.yaml` | `/config/custom_sentences/de/phase10.yaml` |
-| `dashboard-phase10.yaml` | Raw-Konfiguration eines neuen Dashboards (URL `phase-10`) |
-| `spielarchiv.json` | Altdaten (Partien 29.11. + 13.12.), stecken schon im Paket als Startwert |
+| [`packages/phase10.yaml`](../packages/phase10.yaml) | `/config/packages/phase10.yaml` |
+| [`custom_sentences/de/phase10.yaml`](../custom_sentences/de/phase10.yaml) | `/config/custom_sentences/de/phase10.yaml` |
+| [`dashboards/phase10.yaml`](../dashboards/phase10.yaml) | Raw-Konfiguration eines neuen Dashboards (URL `phase-10`) |
+| [`docs/phase10_spielarchiv.json`](phase10_spielarchiv.json) | Altdaten (Partien 29.11. + 13.12.), stecken schon im Paket als Startwert |
+
+KI: `ai_task.claude_ai_task` (Anthropic-Integration, geprüft 18.12.2026). TV: `media_player.chromecast4824` („Wohnzimmer“).
 
 ## 1. Vorbereitung prüfen
 
@@ -35,7 +37,7 @@ und `custom_sentences` brauchen einen echten Neustart).
 
 Einstellungen > Dashboards > Dashboard hinzufügen > „Neues Dashboard von Grund auf“,
 Titel `Phase 10`, URL **`phase-10`** (muss genau so heißen, der Cast nutzt das).
-Öffnen > Stift > ⋮ > Raw-Konfigurationseditor > Inhalt von `dashboard-phase10.yaml` einfügen > Speichern.
+Öffnen > Stift > ⋮ > Raw-Konfigurationseditor > Inhalt von `dashboards/phase10.yaml` einfügen > Speichern.
 
 Ansichten: `eingabe` (Tablet), `tv` (Chromecast), `statistik`.
 
@@ -68,10 +70,16 @@ Alexa kann keine freien Zahlen an HA übergeben, darum läuft die Punkte-Eingabe
   und den KI-Kommentar. Er überlebt Neustarts (Restore) und ist in jedem HA-Backup enthalten.
 - TV-Anzeige wird alle 9 Minuten neu gecastet, solange ein Spiel läuft (Chromecast schließt sonst nach ~10 min).
 
-Optional: `sensor.phase10` vom Recorder ausschließen, damit das Archiv-Attribut nicht bei jeder Runde in der DB landet:
-```yaml
-recorder:
-  exclude:
-    entities:
-      - sensor.phase10
-```
+- `sensor.phase10` ist im Paket vom Recorder ausgeschlossen (`recorder: exclude:`), damit das Archiv nicht bei jeder Runde in der DB landet. Packages hängen das an eine vorhandene `recorder:`-Konfiguration an.
+
+## Rückgängig
+
+- Während des Spiels: nimmt die letzte gespeicherte Runde zurück (Punkte, Phasen, Geber, Runde).
+- Hat diese Runde das Spiel beendet (jemand hat Phase 10 geschafft): Archiv-Eintrag raus, Spiel wieder offen, Runde zurück.
+- Nach „Spiel beenden“ von Hand: Archiv-Eintrag raus, Spiel wieder offen, die Runden bleiben stehen. Ein zweites Rückgängig nimmt dann die letzte Runde zurück.
+- War die TV-Anzeige an, läuft sie nach dem Wiederöffnen weiter.
+
+## Änderungen
+
+- 18.12.2026: Undo-Puffer wird als JSON gespeichert (vorher Python-Darstellung, Rückgängig wäre gescheitert). Rückgängig nach „Spiel beenden“ öffnet nur wieder und schaltet die TV-Anzeige wieder ein. Altpartien-Startwert nur noch beim allerersten Start, nicht mehr bei leerem Archiv. Recorder-Ausschluss im Paket.
+- 16.12.2026: erste Fassung.
