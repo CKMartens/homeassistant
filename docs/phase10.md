@@ -66,6 +66,7 @@ oben in der Tablet-Ansicht steckt (`variables: tv: false`, ohne Seitenleiste).
 4. „Letzte Runde rückgängig“ testen.
 5. „Spiel beenden“ > Partie landet im Archiv (Statistik zählt dann 3 Partien).
    Testspiel danach wieder raus: Entwicklerwerkzeuge > Ereignisse > `phase10_log` mit `typ: archiv_undo` auslösen.
+   Rückgängig prüft seit 18.12. selbst, ob der letzte Archiv-Eintrag zum Undo-Puffer passt (Datum + Runden), und löscht sonst nichts.
 
 ## Bedienung per Sprache (HA Assist, z. B. HA-App am Handy/Tablet)
 
@@ -97,7 +98,8 @@ Alexa kann keine freien Zahlen an HA übergeben, darum läuft die Punkte-Eingabe
 
 ## Änderungen
 
-- 18.12.2026 (nach Testspiel): Rückgängig scheiterte mit „from_json got invalid input“, weil HA den Undo-Text in der Skript-Variable schon selbst in ein Dict umwandelt, jetzt abgefangen. KI-Spruch kennt den Anlass „abbruch“ (vorher schrieb sie bei Abbruch „diesmal bis zum Schluss“).
+- 18.12.2026 (nach Testspiel): Rückgängig nimmt einen Archiv-Eintrag nur zurück, wenn er zum Undo-Puffer passt (Datum + Runden); vorher hätte es nach manuellem Aufräumen eine alte Partie löschen können. Testspiel lief durch, Assist-Sätze greifen.
+- 18.12.2026 (nach Testspiel, Teil 1): Rückgängig scheiterte mit „from_json got invalid input“, weil HA den Undo-Text in der Skript-Variable schon selbst in ein Dict umwandelt, jetzt abgefangen. KI-Spruch kennt den Anlass „abbruch“ (vorher schrieb sie bei Abbruch „diesmal bis zum Schluss“).
 - 18.12.2026: TV- und Tablet-Spieltisch im Look der alten Ravensburger-Ausgabe (button-card).
 - 18.12.2026: Undo-Puffer wird als JSON gespeichert (vorher Python-Darstellung, Rückgängig wäre gescheitert). Rückgängig nach „Spiel beenden“ öffnet nur wieder und schaltet die TV-Anzeige wieder ein. Altpartien-Startwert nur noch beim allerersten Start, nicht mehr bei leerem Archiv. Recorder-Ausschluss im Paket.
 - 16.12.2026: erste Fassung.

@@ -1,7 +1,7 @@
 # ============================================================
 # Phase 10 – Punktezählung für Casa Martens
 # Ablage: /config/packages/phase10.yaml
-# Stand: 2026-12-18 (Undo-Fix nach Testspiel, KI-Anlass „abbruch“)
+# Stand: 2026-12-18 (Undo-Fix nach Testspiel, KI-Anlass „abbruch“, Archiv-Abgleich beim Rückgängig)
 # Konvention: phase10_phase_X = Phase, an der Spieler X gerade arbeitet
 #             (1..10, 11 = alle 10 Phasen geschafft)
 # ============================================================
@@ -541,6 +541,20 @@ script:
       - variables:
           # HA wandelt den JSON-Text beim Setzen von u schon selbst in ein Dict um
           d: "{{ u if u is mapping else u | from_json }}"
+      # Spiel ist beendet: nur zurücknehmen, wenn der letzte Archiv-Eintrag zu diesem Puffer passt
+      # (k = [Datum, Runden]); sonst würde z. B. nach einem Aufräumen eine alte Partie gelöscht
+      - variables:
+          letzter: "{{ (state_attr('sensor.phase10', 'archiv') or [{}])[-1] }}"
+      - if: >
+          {{ is_state('input_boolean.phase10_laeuft', 'off') and not (d.k is defined
+             and letzter.d is defined and letzter.d == d.k[0] and letzter.r | int(-1) == d.k[1] | int) }}
+        then:
+          - action: input_text.set_value
+            target:
+              entity_id: input_text.phase10_undo
+            data:
+              value: ""
+          - stop: "Undo-Puffer passt nicht zum Archiv, nichts zurückgenommen"
       - if: "{{ is_state('input_boolean.phase10_laeuft', 'off') }}"
         then:
           # Spiel war beendet -> Archiv-Eintrag zurücknehmen und Spiel wieder öffnen
@@ -648,7 +662,8 @@ script:
           value: >
             {%- set u = states('input_text.phase10_undo') -%}
             {%- set d = u | from_json if u not in ['', 'unknown', 'unavailable'] else {} -%}
-            {{ dict(d, x=(grund | default('abgebrochen')) != 'fertig', t=is_state('input_boolean.phase10_tv', 'on')) | to_json }}
+            {{ dict(d, x=(grund | default('abgebrochen')) != 'fertig', t=is_state('input_boolean.phase10_tv', 'on'),
+                    k=[now().date() | string, states('input_number.phase10_runde') | int(1) - 1]) | to_json }}
       - action: input_boolean.turn_off
         target:
           entity_id: input_boolean.phase10_laeuft
