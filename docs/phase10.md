@@ -41,6 +41,21 @@ Titel `Phase 10`, URL **`phase-10`** (muss genau so heißen, der Cast nutzt das)
 
 Ansichten: `eingabe` (Tablet), `tv` (Chromecast), `statistik`.
 
+Voraussetzung: **custom:button-card** (HACS, ist installiert). Optional für die Schreibschrift „Phase 10“:
+Einstellungen > Dashboards > ⋮ > Ressourcen > `https://fonts.googleapis.com/css2?family=Kaushan+Script&display=swap`
+als „Stylesheet“ hinzufügen (ohne fällt es auf eine vorhandene Schreibschrift zurück).
+
+### Look
+
+Angelehnt an die alte Ravensburger-Ausgabe: schwarzer Grund mit grauem Punkterahmen, jeder Spieler eine weiße Karte
+mit farbigen Eck-Laschen (Farbe nach Sitzplatz: Rot, Gelb, Blau, Lila, Grün, Orange), in der Mitte die aktuelle Phase
+im gepunkteten Oval, darunter Platz, Name, Punkte und Aufgabe der Phase. Der Führende hat einen gelben Rahmen, der Geber
+eine schwarze „gibt“-Marke. KI-Spruch als Sprechblase, am TV rechts letzte Runden und Statistik. Logo und Originalgrafiken
+sind nicht übernommen, nur Farben und Kartenaufbau. Der Spieltisch ist ein button-card-Template (`phase10_tisch`), das auch
+oben in der Tablet-Ansicht steckt (`variables: tv: false`, ohne Seitenleiste).
+
+![TV-Vorschau mit Beispieldaten](bilder/phase10_tv_vorschau.png)
+
 ## 5. Erster Test
 
 1. Dashboard > „Neues Spiel starten“ antippen > Spieler `Jörg, Carsten, Elke` + Geber `Jörg` > Ausführen.
@@ -81,5 +96,6 @@ Alexa kann keine freien Zahlen an HA übergeben, darum läuft die Punkte-Eingabe
 
 ## Änderungen
 
+- 18.12.2026: TV- und Tablet-Spieltisch im Look der alten Ravensburger-Ausgabe (button-card).
 - 18.12.2026: Undo-Puffer wird als JSON gespeichert (vorher Python-Darstellung, Rückgängig wäre gescheitert). Rückgängig nach „Spiel beenden“ öffnet nur wieder und schaltet die TV-Anzeige wieder ein. Altpartien-Startwert nur noch beim allerersten Start, nicht mehr bei leerem Archiv. Recorder-Ausschluss im Paket.
 - 16.12.2026: erste Fassung.
