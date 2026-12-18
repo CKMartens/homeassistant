@@ -1,0 +1,731 @@
+{
+ "version": 1,
+ "spiele": [
+  {
+   "partie": 1,
+   "datum": "2026-11-29",
+   "status": "abgebrochen",
+   "runden": 8,
+   "spieler": [
+    "Katja",
+    "Jörg",
+    "Carsten",
+    "Elke"
+   ],
+   "erster_geber": null,
+   "endstand": [
+    {
+     "platz": 1,
+     "name": "Elke",
+     "phase": 7,
+     "punkte": 155
+    },
+    {
+     "platz": 2,
+     "name": "Katja",
+     "phase": 6,
+     "punkte": 260
+    },
+    {
+     "platz": 3,
+     "name": "Carsten",
+     "phase": 5,
+     "punkte": 290
+    },
+    {
+     "platz": 4,
+     "name": "Jörg",
+     "phase": 3,
+     "punkte": 410
+    }
+   ],
+   "sieger": "Elke",
+   "rundenverlauf": [
+    {
+     "Elke": {
+      "punkte": 0,
+      "phase_geschafft": true,
+      "ausgemacht": true
+     },
+     "Katja": {
+      "punkte": 5,
+      "phase_geschafft": true,
+      "ausgemacht": false
+     },
+     "Carsten": {
+      "punkte": 15,
+      "phase_geschafft": true,
+      "ausgemacht": false
+     },
+     "Jörg": {
+      "punkte": 50,
+      "phase_geschafft": false,
+      "ausgemacht": false
+     }
+    },
+    {
+     "Elke": {
+      "punkte": 0,
+      "phase_geschafft": true,
+      "ausgemacht": true
+     },
+     "Carsten": {
+      "punkte": 5,
+      "phase_geschafft": true,
+      "ausgemacht": false
+     },
+     "Katja": {
+      "punkte": 15,
+      "phase_geschafft": true,
+      "ausgemacht": false
+     },
+     "Jörg": {
+      "punkte": 90,
+      "phase_geschafft": false,
+      "ausgemacht": false
+     }
+    },
+    {
+     "Katja": {
+      "punkte": 0,
+      "phase_geschafft": true,
+      "ausgemacht": true
+     },
+     "Jörg": {
+      "punkte": 10,
+      "phase_geschafft": true,
+      "ausgemacht": false
+     },
+     "Elke": {
+      "punkte": 75,
+      "phase_geschafft": false,
+      "ausgemacht": false
+     },
+     "Carsten": {
+      "punkte": 80,
+      "phase_geschafft": false,
+      "ausgemacht": false
+     }
+    },
+    {
+     "Katja": {
+      "punkte": 0,
+      "phase_geschafft": true,
+      "ausgemacht": true
+     },
+     "Elke": {
+      "punkte": 5,
+      "phase_geschafft": true,
+      "ausgemacht": false
+     },
+     "Carsten": {
+      "punkte": 65,
+      "phase_geschafft": false,
+      "ausgemacht": false
+     },
+     "Jörg": {
+      "punkte": 75,
+      "phase_geschafft": false,
+      "ausgemacht": false
+     }
+    },
+    {
+     "Jörg": {
+      "punkte": 0,
+      "phase_geschafft": true,
+      "ausgemacht": true
+     },
+     "Elke": {
+      "punkte": 65,
+      "phase_geschafft": false,
+      "ausgemacht": false
+     },
+     "Carsten": {
+      "punkte": 70,
+      "phase_geschafft": false,
+      "ausgemacht": false
+     },
+     "Katja": {
+      "punkte": 105,
+      "phase_geschafft": false,
+      "ausgemacht": false
+     }
+    },
+    {
+     "Elke": {
+      "punkte": 0,
+      "phase_geschafft": true,
+      "ausgemacht": true
+     },
+     "Carsten": {
+      "punkte": 5,
+      "phase_geschafft": true,
+      "ausgemacht": false
+     },
+     "Katja": {
+      "punkte": 10,
+      "phase_geschafft": true,
+      "ausgemacht": false
+     },
+     "Jörg": {
+      "punkte": 50,
+      "phase_geschafft": false,
+      "ausgemacht": false
+     }
+    },
+    {
+     "Carsten": {
+      "punkte": 0,
+      "phase_geschafft": true,
+      "ausgemacht": true
+     },
+     "Elke": {
+      "punkte": 10,
+      "phase_geschafft": true,
+      "ausgemacht": false
+     },
+     "Katja": {
+      "punkte": 65,
+      "phase_geschafft": false,
+      "ausgemacht": false
+     },
+     "Jörg": {
+      "punkte": 75,
+      "phase_geschafft": false,
+      "ausgemacht": false
+     }
+    },
+    {
+     "Elke": {
+      "punkte": 0,
+      "phase_geschafft": true,
+      "ausgemacht": true
+     },
+     "Carsten": {
+      "punkte": 50,
+      "phase_geschafft": false,
+      "ausgemacht": false
+     },
+     "Katja": {
+      "punkte": 60,
+      "phase_geschafft": false,
+      "ausgemacht": false
+     },
+     "Jörg": {
+      "punkte": 60,
+      "phase_geschafft": false,
+      "ausgemacht": false
+     }
+    }
+   ]
+  },
+  {
+   "partie": 2,
+   "datum": "2026-12-13",
+   "status": "abgebrochen",
+   "runden": 17,
+   "spieler": [
+    "Jörg",
+    "Carsten",
+    "Elke",
+    "Paul",
+    "Katja"
+   ],
+   "erster_geber": "Jörg",
+   "endstand": [
+    {
+     "platz": 1,
+     "name": "Elke",
+     "phase": 10,
+     "punkte": 585
+    },
+    {
+     "platz": 2,
+     "name": "Jörg",
+     "phase": 10,
+     "punkte": 610
+    },
+    {
+     "platz": 3,
+     "name": "Carsten",
+     "phase": 8,
+     "punkte": 710
+    },
+    {
+     "platz": 4,
+     "name": "Paul",
+     "phase": 8,
+     "punkte": 720
+    },
+    {
+     "platz": 5,
+     "name": "Katja",
+     "phase": 7,
+     "punkte": 775
+    }
+   ],
+   "sieger": "Elke",
+   "rundenverlauf": [
+    {
+     "Elke": {
+      "punkte": 0,
+      "phase_geschafft": true,
+      "ausgemacht": true
+     },
+     "Jörg": {
+      "punkte": 5,
+      "phase_geschafft": true,
+      "ausgemacht": false
+     },
+     "Katja": {
+      "punkte": 5,
+      "phase_geschafft": true,
+      "ausgemacht": false
+     },
+     "Paul": {
+      "punkte": 10,
+      "phase_geschafft": true,
+      "ausgemacht": false
+     },
+     "Carsten": {
+      "punkte": 50,
+      "phase_geschafft": false,
+      "ausgemacht": false
+     }
+    },
+    {
+     "Katja": {
+      "punkte": 0,
+      "phase_geschafft": true,
+      "ausgemacht": true
+     },
+     "Jörg": {
+      "punkte": 5,
+      "phase_geschafft": true,
+      "ausgemacht": false
+     },
+     "Elke": {
+      "punkte": 55,
+      "phase_geschafft": false,
+      "ausgemacht": false
+     },
+     "Paul": {
+      "punkte": 60,
+      "phase_geschafft": false,
+      "ausgemacht": false
+     },
+     "Carsten": {
+      "punkte": 90,
+      "phase_geschafft": false,
+      "ausgemacht": false
+     }
+    },
+    {
+     "Elke": {
+      "punkte": 0,
+      "phase_geschafft": true,
+      "ausgemacht": true
+     },
+     "Paul": {
+      "punkte": 10,
+      "phase_geschafft": true,
+      "ausgemacht": false
+     },
+     "Jörg": {
+      "punkte": 15,
+      "phase_geschafft": true,
+      "ausgemacht": false
+     },
+     "Carsten": {
+      "punkte": 60,
+      "phase_geschafft": false,
+      "ausgemacht": false
+     },
+     "Katja": {
+      "punkte": 80,
+      "phase_geschafft": false,
+      "ausgemacht": false
+     }
+    },
+    {
+     "Jörg": {
+      "punkte": 0,
+      "phase_geschafft": true,
+      "ausgemacht": true
+     },
+     "Elke": {
+      "punkte": 5,
+      "phase_geschafft": true,
+      "ausgemacht": false
+     },
+     "Carsten": {
+      "punkte": 15,
+      "phase_geschafft": true,
+      "ausgemacht": false
+     },
+     "Paul": {
+      "punkte": 65,
+      "phase_geschafft": false,
+      "ausgemacht": false
+     },
+     "Katja": {
+      "punkte": 65,
+      "phase_geschafft": false,
+      "ausgemacht": false
+     }
+    },
+    {
+     "Jörg": {
+      "punkte": 0,
+      "phase_geschafft": true,
+      "ausgemacht": true
+     },
+     "Carsten": {
+      "punkte": 15,
+      "phase_geschafft": true,
+      "ausgemacht": false
+     },
+     "Katja": {
+      "punkte": 75,
+      "phase_geschafft": false,
+      "ausgemacht": false
+     },
+     "Elke": {
+      "punkte": 80,
+      "phase_geschafft": false,
+      "ausgemacht": false
+     },
+     "Paul": {
+      "punkte": 80,
+      "phase_geschafft": false,
+      "ausgemacht": false
+     }
+    },
+    {
+     "Katja": {
+      "punkte": 0,
+      "phase_geschafft": true,
+      "ausgemacht": true
+     },
+     "Elke": {
+      "punkte": 10,
+      "phase_geschafft": true,
+      "ausgemacht": false
+     },
+     "Paul": {
+      "punkte": 10,
+      "phase_geschafft": true,
+      "ausgemacht": false
+     },
+     "Jörg": {
+      "punkte": 70,
+      "phase_geschafft": false,
+      "ausgemacht": false
+     },
+     "Carsten": {
+      "punkte": 75,
+      "phase_geschafft": false,
+      "ausgemacht": false
+     }
+    },
+    {
+     "Elke": {
+      "punkte": 0,
+      "phase_geschafft": true,
+      "ausgemacht": true
+     },
+     "Katja": {
+      "punkte": 55,
+      "phase_geschafft": false,
+      "ausgemacht": false
+     },
+     "Carsten": {
+      "punkte": 60,
+      "phase_geschafft": false,
+      "ausgemacht": false
+     },
+     "Jörg": {
+      "punkte": 65,
+      "phase_geschafft": false,
+      "ausgemacht": false
+     },
+     "Paul": {
+      "punkte": 80,
+      "phase_geschafft": false,
+      "ausgemacht": false
+     }
+    },
+    {
+     "Carsten": {
+      "punkte": 0,
+      "phase_geschafft": true,
+      "ausgemacht": true
+     },
+     "Paul": {
+      "punkte": 55,
+      "phase_geschafft": false,
+      "ausgemacht": false
+     },
+     "Katja": {
+      "punkte": 65,
+      "phase_geschafft": false,
+      "ausgemacht": false
+     },
+     "Elke": {
+      "punkte": 70,
+      "phase_geschafft": false,
+      "ausgemacht": false
+     },
+     "Jörg": {
+      "punkte": 75,
+      "phase_geschafft": false,
+      "ausgemacht": false
+     }
+    },
+    {
+     "Jörg": {
+      "punkte": 0,
+      "phase_geschafft": true,
+      "ausgemacht": true
+     },
+     "Katja": {
+      "punkte": 5,
+      "phase_geschafft": true,
+      "ausgemacht": false
+     },
+     "Elke": {
+      "punkte": 50,
+      "phase_geschafft": false,
+      "ausgemacht": false
+     },
+     "Paul": {
+      "punkte": 50,
+      "phase_geschafft": false,
+      "ausgemacht": false
+     },
+     "Carsten": {
+      "punkte": 60,
+      "phase_geschafft": false,
+      "ausgemacht": false
+     }
+    },
+    {
+     "Paul": {
+      "punkte": 0,
+      "phase_geschafft": true,
+      "ausgemacht": true
+     },
+     "Jörg": {
+      "punkte": 60,
+      "phase_geschafft": false,
+      "ausgemacht": false
+     },
+     "Katja": {
+      "punkte": 65,
+      "phase_geschafft": false,
+      "ausgemacht": false
+     },
+     "Elke": {
+      "punkte": 70,
+      "phase_geschafft": false,
+      "ausgemacht": false
+     },
+     "Carsten": {
+      "punkte": 80,
+      "phase_geschafft": false,
+      "ausgemacht": false
+     }
+    },
+    {
+     "Elke": {
+      "punkte": 0,
+      "phase_geschafft": true,
+      "ausgemacht": true
+     },
+     "Carsten": {
+      "punkte": 5,
+      "phase_geschafft": true,
+      "ausgemacht": false
+     },
+     "Katja": {
+      "punkte": 5,
+      "phase_geschafft": true,
+      "ausgemacht": false
+     },
+     "Jörg": {
+      "punkte": 65,
+      "phase_geschafft": false,
+      "ausgemacht": false
+     },
+     "Paul": {
+      "punkte": 70,
+      "phase_geschafft": false,
+      "ausgemacht": false
+     }
+    },
+    {
+     "Katja": {
+      "punkte": 0,
+      "phase_geschafft": true,
+      "ausgemacht": true
+     },
+     "Elke": {
+      "punkte": 60,
+      "phase_geschafft": false,
+      "ausgemacht": false
+     },
+     "Carsten": {
+      "punkte": 70,
+      "phase_geschafft": false,
+      "ausgemacht": false
+     },
+     "Paul": {
+      "punkte": 80,
+      "phase_geschafft": false,
+      "ausgemacht": false
+     },
+     "Jörg": {
+      "punkte": 100,
+      "phase_geschafft": false,
+      "ausgemacht": false
+     }
+    },
+    {
+     "Paul": {
+      "punkte": 0,
+      "phase_geschafft": true,
+      "ausgemacht": true
+     },
+     "Carsten": {
+      "punkte": 50,
+      "phase_geschafft": false,
+      "ausgemacht": false
+     },
+     "Jörg": {
+      "punkte": 50,
+      "phase_geschafft": false,
+      "ausgemacht": false
+     },
+     "Elke": {
+      "punkte": 70,
+      "phase_geschafft": false,
+      "ausgemacht": false
+     },
+     "Katja": {
+      "punkte": 70,
+      "phase_geschafft": false,
+      "ausgemacht": false
+     }
+    },
+    {
+     "Carsten": {
+      "punkte": 0,
+      "phase_geschafft": true,
+      "ausgemacht": true
+     },
+     "Katja": {
+      "punkte": 60,
+      "phase_geschafft": false,
+      "ausgemacht": false
+     },
+     "Paul": {
+      "punkte": 80,
+      "phase_geschafft": false,
+      "ausgemacht": false
+     },
+     "Jörg": {
+      "punkte": 90,
+      "phase_geschafft": false,
+      "ausgemacht": false
+     },
+     "Elke": {
+      "punkte": 90,
+      "phase_geschafft": false,
+      "ausgemacht": false
+     }
+    },
+    {
+     "Jörg": {
+      "punkte": 0,
+      "phase_geschafft": true,
+      "ausgemacht": true
+     },
+     "Carsten": {
+      "punkte": 5,
+      "phase_geschafft": true,
+      "ausgemacht": false
+     },
+     "Elke": {
+      "punkte": 5,
+      "phase_geschafft": true,
+      "ausgemacht": false
+     },
+     "Paul": {
+      "punkte": 65,
+      "phase_geschafft": false,
+      "ausgemacht": false
+     },
+     "Katja": {
+      "punkte": 75,
+      "phase_geschafft": false,
+      "ausgemacht": false
+     }
+    },
+    {
+     "Paul": {
+      "punkte": 0,
+      "phase_geschafft": true,
+      "ausgemacht": true
+     },
+     "Jörg": {
+      "punkte": 5,
+      "phase_geschafft": true,
+      "ausgemacht": false
+     },
+     "Elke": {
+      "punkte": 15,
+      "phase_geschafft": true,
+      "ausgemacht": false
+     },
+     "Katja": {
+      "punkte": 65,
+      "phase_geschafft": false,
+      "ausgemacht": false
+     },
+     "Carsten": {
+      "punkte": 75,
+      "phase_geschafft": false,
+      "ausgemacht": false
+     }
+    },
+    {
+     "Carsten": {
+      "punkte": 0,
+      "phase_geschafft": true,
+      "ausgemacht": true
+     },
+     "Jörg": {
+      "punkte": 5,
+      "phase_geschafft": true,
+      "ausgemacht": false
+     },
+     "Elke": {
+      "punkte": 5,
+      "phase_geschafft": true,
+      "ausgemacht": false
+     },
+     "Paul": {
+      "punkte": 5,
+      "phase_geschafft": true,
+      "ausgemacht": false
+     },
+     "Katja": {
+      "punkte": 85,
+      "phase_geschafft": false,
+      "ausgemacht": false
+     }
+    }
+   ]
+  }
+ ]
+}

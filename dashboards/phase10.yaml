@@ -1,0 +1,272 @@
+# Dashboard "Phase 10" (URL: phase-10)
+# Anlegen: Einstellungen > Dashboards > Dashboard hinzufügen > "Neues Dashboard von Grund auf",
+# Titel "Phase 10", URL "phase-10" > öffnen > Stift > ⋮ > Raw-Konfigurationseditor > alles hier einfügen.
+title: Phase 10
+views:
+  # ---------------- Tablet: Eingabe ----------------
+  - title: Eingabe
+    path: eingabe
+    icon: mdi:cards-playing
+    cards:
+      - type: markdown
+        content: &stand |-
+          {%- set n = states('input_number.phase10_anzahl') | int(0) -%}
+          {%- set g = states('input_number.phase10_geber') | int(1) -%}
+          {%- set ns = namespace(l=[]) -%}
+          {%- for i in range(1, n + 1) -%}
+            {%- set ns.l = ns.l + [{'i': i, 'name': states('input_text.phase10_name_' ~ i),
+               'pk': states('input_number.phase10_punkte_' ~ i) | int(0),
+               'ph': states('input_number.phase10_phase_' ~ i) | int(1)}] -%}
+          {%- endfor -%}
+          {%- set phasen = ['', '2 Drillinge', '1 Drilling + 1 Viererfolge', '1 Vierling + 1 Viererfolge',
+             '1 Siebenerfolge', '1 Achterfolge', '1 Neunerfolge', '2 Vierlinge', '7 Karten einer Farbe',
+             '1 Fünfling + 1 Zwilling', '1 Fünfling + 1 Drilling', 'alle Phasen geschafft'] -%}
+          {%- if is_state('input_boolean.phase10_laeuft', 'on') %}
+          # 🃏 Phase 10 · Runde {{ states('input_number.phase10_runde') | int }}
+          ### {{ states('input_text.phase10_name_' ~ g) }} gibt
+          {% else %}
+          # 🏁 Phase 10 · Endstand
+          {% endif %}
+          {% for p in ns.l | sort(attribute='pk') | sort(attribute='ph', reverse=true) %}
+          ## {{ ['🥇','🥈','🥉','4.','5.','6.'][loop.index0] }} {{ p.name }}{{ ' 🃏' if (p.i == g and is_state('input_boolean.phase10_laeuft', 'on')) else '' }} · {{ '✔ fertig' if p.ph == 11 else 'Phase ' ~ p.ph }} · {{ p.pk }} Pkt.
+          <sub>{{ phasen[p.ph] }}</sub>
+          {% endfor %}
+      - type: markdown
+        content: "💬 **{{ state_attr('sensor.phase10', 'kommentar') }}**"
+      - type: conditional
+        conditions:
+          - condition: numeric_state
+            entity: input_number.phase10_anzahl
+            above: 0.5
+        card:
+          type: vertical-stack
+          cards:
+            - type: markdown
+              content: >-
+                ### {{ states('input_text.phase10_name_1') }}{{ ' 🃏' if states('input_number.phase10_geber') | int == 1 else '' }}
+                · Phase {{ states('input_number.phase10_phase_1') | int }} · {{ states('input_number.phase10_punkte_1') | int }} Pkt.
+            - type: entities
+              state_color: true
+              entities:
+                - entity: input_number.phase10_eingabe_1
+                  name: Punkte dieser Runde
+                - entity: input_boolean.phase10_geschafft_1
+                  name: Phase geschafft
+                - entity: input_boolean.phase10_aus_1
+                  name: Hat ausgemacht (0 Punkte)
+      - type: conditional
+        conditions:
+          - condition: numeric_state
+            entity: input_number.phase10_anzahl
+            above: 1.5
+        card:
+          type: vertical-stack
+          cards:
+            - type: markdown
+              content: >-
+                ### {{ states('input_text.phase10_name_2') }}{{ ' 🃏' if states('input_number.phase10_geber') | int == 2 else '' }}
+                · Phase {{ states('input_number.phase10_phase_2') | int }} · {{ states('input_number.phase10_punkte_2') | int }} Pkt.
+            - type: entities
+              state_color: true
+              entities:
+                - entity: input_number.phase10_eingabe_2
+                  name: Punkte dieser Runde
+                - entity: input_boolean.phase10_geschafft_2
+                  name: Phase geschafft
+                - entity: input_boolean.phase10_aus_2
+                  name: Hat ausgemacht (0 Punkte)
+      - type: conditional
+        conditions:
+          - condition: numeric_state
+            entity: input_number.phase10_anzahl
+            above: 2.5
+        card:
+          type: vertical-stack
+          cards:
+            - type: markdown
+              content: >-
+                ### {{ states('input_text.phase10_name_3') }}{{ ' 🃏' if states('input_number.phase10_geber') | int == 3 else '' }}
+                · Phase {{ states('input_number.phase10_phase_3') | int }} · {{ states('input_number.phase10_punkte_3') | int }} Pkt.
+            - type: entities
+              state_color: true
+              entities:
+                - entity: input_number.phase10_eingabe_3
+                  name: Punkte dieser Runde
+                - entity: input_boolean.phase10_geschafft_3
+                  name: Phase geschafft
+                - entity: input_boolean.phase10_aus_3
+                  name: Hat ausgemacht (0 Punkte)
+      - type: conditional
+        conditions:
+          - condition: numeric_state
+            entity: input_number.phase10_anzahl
+            above: 3.5
+        card:
+          type: vertical-stack
+          cards:
+            - type: markdown
+              content: >-
+                ### {{ states('input_text.phase10_name_4') }}{{ ' 🃏' if states('input_number.phase10_geber') | int == 4 else '' }}
+                · Phase {{ states('input_number.phase10_phase_4') | int }} · {{ states('input_number.phase10_punkte_4') | int }} Pkt.
+            - type: entities
+              state_color: true
+              entities:
+                - entity: input_number.phase10_eingabe_4
+                  name: Punkte dieser Runde
+                - entity: input_boolean.phase10_geschafft_4
+                  name: Phase geschafft
+                - entity: input_boolean.phase10_aus_4
+                  name: Hat ausgemacht (0 Punkte)
+      - type: conditional
+        conditions:
+          - condition: numeric_state
+            entity: input_number.phase10_anzahl
+            above: 4.5
+        card:
+          type: vertical-stack
+          cards:
+            - type: markdown
+              content: >-
+                ### {{ states('input_text.phase10_name_5') }}{{ ' 🃏' if states('input_number.phase10_geber') | int == 5 else '' }}
+                · Phase {{ states('input_number.phase10_phase_5') | int }} · {{ states('input_number.phase10_punkte_5') | int }} Pkt.
+            - type: entities
+              state_color: true
+              entities:
+                - entity: input_number.phase10_eingabe_5
+                  name: Punkte dieser Runde
+                - entity: input_boolean.phase10_geschafft_5
+                  name: Phase geschafft
+                - entity: input_boolean.phase10_aus_5
+                  name: Hat ausgemacht (0 Punkte)
+      - type: conditional
+        conditions:
+          - condition: numeric_state
+            entity: input_number.phase10_anzahl
+            above: 5.5
+        card:
+          type: vertical-stack
+          cards:
+            - type: markdown
+              content: >-
+                ### {{ states('input_text.phase10_name_6') }}{{ ' 🃏' if states('input_number.phase10_geber') | int == 6 else '' }}
+                · Phase {{ states('input_number.phase10_phase_6') | int }} · {{ states('input_number.phase10_punkte_6') | int }} Pkt.
+            - type: entities
+              state_color: true
+              entities:
+                - entity: input_number.phase10_eingabe_6
+                  name: Punkte dieser Runde
+                - entity: input_boolean.phase10_geschafft_6
+                  name: Phase geschafft
+                - entity: input_boolean.phase10_aus_6
+                  name: Hat ausgemacht (0 Punkte)
+      - type: grid
+        columns: 2
+        square: false
+        cards:
+          - type: button
+            name: Runde speichern
+            icon: mdi:content-save
+            tap_action:
+              action: perform-action
+              perform_action: script.phase10_runde_speichern
+              confirmation:
+                text: Runde wirklich speichern?
+          - type: button
+            name: Letzte Runde rückgängig
+            icon: mdi:undo
+            tap_action:
+              action: perform-action
+              perform_action: script.phase10_rueckgaengig
+              confirmation:
+                text: Letzte Runde zurücknehmen?
+          - type: button
+            name: Auf TV zeigen
+            icon: mdi:cast
+            tap_action:
+              action: perform-action
+              perform_action: script.phase10_tv
+          - type: button
+            name: Spiel beenden
+            icon: mdi:flag-checkered
+            tap_action:
+              action: perform-action
+              perform_action: script.phase10_spiel_beenden
+              data:
+                grund: abgebrochen
+              confirmation:
+                text: Spiel jetzt beenden und werten (höchste Phase, dann wenigste Punkte)?
+      - type: entities
+        title: Neues Spiel
+        entities:
+          - entity: script.phase10_neues_spiel
+            name: Neues Spiel starten (antippen, Spieler eingeben)
+
+  # ---------------- TV (Chromecast) ----------------
+  - title: TV
+    path: tv
+    icon: mdi:television
+    type: sidebar
+    cards:
+      - type: markdown
+        view_layout:
+          position: main
+        content: *stand
+      - type: markdown
+        view_layout:
+          position: main
+        content: "# 💬 {{ state_attr('sensor.phase10', 'kommentar') }}"
+      - type: markdown
+        view_layout:
+          position: sidebar
+        content: &verlauf |-
+          ### Letzte Runden
+          {%- set r = (state_attr('sensor.phase10', 'runden') or [])[-6:] | reverse | list %}
+
+          {% for x in r -%}
+          **R{{ x.nr }}** ({{ x.geber }} gab): {% for name in x.z -%}
+          {{ name }} {{ 'W' if name == x.aus else x.p[loop.index0] }}{{ '✔' if x.ph[loop.index0] and name != x.aus else '' }}{{ ' · ' if not loop.last else '' }}
+          {%- endfor %}
+
+          {% endfor %}
+      - type: markdown
+        view_layout:
+          position: sidebar
+        content: &statistik |-
+          {%- set a = state_attr('sensor.phase10', 'archiv') or [] -%}
+          {%- set ns = namespace(names=[]) -%}
+          {%- for g in a %}{% for e in g.e %}{% if e[0] not in ns.names %}{% set ns.names = ns.names + [e[0]] %}{% endif %}{% endfor %}{% endfor -%}
+          {%- set rows = namespace(l=[]) -%}
+          {%- for n in ns.names -%}
+            {%- set s = namespace(sp=0, w=0, pk=0, rd=0) -%}
+            {%- for g in a -%}{%- for e in g.e if e[0] == n -%}
+              {%- set s.sp = s.sp + 1 %}{% set s.pk = s.pk + e[2] %}{% set s.rd = s.rd + g.r -%}
+              {%- if g.e[0][0] == n %}{% set s.w = s.w + 1 %}{% endif -%}
+            {%- endfor %}{% endfor -%}
+            {%- set rows.l = rows.l + [{'n': n, 'sp': s.sp, 'w': s.w, 'ppr': (s.pk / s.rd) | round(1) if s.rd else 0}] -%}
+          {%- endfor -%}
+          ### 📊 Statistik ({{ a | count }} Partien)
+
+          | Spieler | Partien | Siege | Ø Pkt./Runde |
+          |:--|--:|--:|--:|
+          {% for r in rows.l | sort(attribute='ppr') | sort(attribute='w', reverse=true) -%}
+          | {{ r.n }} | {{ r.sp }} | {{ r.w }} | {{ r.ppr }} |
+          {% endfor %}
+
+  # ---------------- Statistik (Tablet) ----------------
+  - title: Statistik
+    path: statistik
+    icon: mdi:chart-bar
+    cards:
+      - type: markdown
+        content: *statistik
+      - type: markdown
+        content: |-
+          ### 🗂️ Letzte Partien
+          {%- set a = (state_attr('sensor.phase10', 'archiv') or [])[-10:] | reverse | list %}
+
+          {% for g in a -%}
+          **{{ g.d }}** ({{ g.r }} Runden, {{ g.st }}): 🏆 {{ g.e[0][0] }}{% for e in g.e[1:] %} · {{ e[0] }} P{{ e[1] }}/{{ e[2] }}{% endfor %}
+
+          {% endfor %}
+      - type: markdown
+        content: *verlauf
