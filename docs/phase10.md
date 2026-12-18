@@ -48,9 +48,10 @@ als „Stylesheet“ hinzufügen (ohne fällt es auf eine vorhandene Schreibschr
 ### Look
 
 Angelehnt an die alte Ravensburger-Ausgabe: schwarzer Grund mit grauem Punkterahmen, jeder Spieler eine weiße Karte
-mit farbigen Eck-Laschen (Farbe nach Sitzplatz: Rot, Gelb, Blau, Lila, Grün, Orange), in der Mitte die aktuelle Phase
-im gepunkteten Oval, darunter Platz, Name, Punkte und Aufgabe der Phase. Der Führende hat einen gelben Rahmen, der Geber
-eine schwarze „gibt“-Marke. KI-Spruch als Sprechblase, am TV rechts letzte Runden und Statistik. Logo und Originalgrafiken
+mit schräg angeschnittenen farbigen Eck-Laschen und weißen Antiqua-Ziffern (Farbe nach Sitzplatz: Orange `#f66c30`, Gelb `#f7c63f`,
+Grün `#38b244`, Lila `#958abb`, Blau `#0ea7d8`, Rot `#e2261c`; gemessen aus einem Scan der Originalkarten), in der Mitte die aktuelle Phase
+im grauen Punktekreis mit „PHASE“ oben und kopfüber unten, darunter Platz, Name, Punkte und Aufgabe der Phase. Der Führende hat einen gelben Rahmen, der Geber
+eine blaue „★ gibt“-Marke (Blau wie die Sonderkarten). KI-Spruch als Sprechblase, am TV rechts letzte Runden und Statistik. Logo und Originalgrafiken
 sind nicht übernommen, nur Farben und Kartenaufbau. Der Spieltisch ist ein button-card-Template (`phase10_tisch`), das auch
 oben in der Tablet-Ansicht steckt (`variables: tv: false`, ohne Seitenleiste).
 
