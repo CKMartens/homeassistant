@@ -1,24 +1,25 @@
 # Ablage: /config/custom_sentences/de/phase10.yaml
+# Stand: 2026-12-19 – Platzhalter {spieler} statt {name} ({name} ist in HA für Geräte/Entitäten reserviert)
 language: de
 intents:
   Phase10Punkte:
     data:
       - sentences:
-          - "{name} [hat] {punkte} Punkte [und] [die] Phase geschafft"
-          - "{name} [hat] {punkte} [Punkte] [und] Phase [ist] durch"
+          - "{spieler} [hat] {punkte} Punkte [und] [die] Phase geschafft"
+          - "{spieler} [hat] {punkte} [Punkte] [und] Phase [ist] durch"
         slots:
           geschafft: true
       - sentences:
-          - "{name} [hat] {punkte} Punkte"
-          - "{name} [hat] {punkte} Punkte [und] [die] Phase nicht geschafft"
+          - "{spieler} [hat] {punkte} Punkte"
+          - "{spieler} [hat] {punkte} Punkte [und] [die] Phase nicht geschafft"
         slots:
           geschafft: false
   Phase10Aus:
     data:
       - sentences:
-          - "{name} hat ausgemacht"
-          - "{name} ist raus"
-          - "{name} hat [die Runde] gewonnen"
+          - "{spieler} hat ausgemacht"
+          - "{spieler} ist raus"
+          - "{spieler} hat [die Runde] gewonnen"
   Phase10Speichern:
     data:
       - sentences:
@@ -43,7 +44,7 @@ intents:
       - sentences:
           - "Phase zehn auf [den] (Fernseher|TV)"
 lists:
-  name:
+  spieler:
     wildcard: true
   punkte:
     range:

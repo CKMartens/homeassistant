@@ -1,7 +1,7 @@
 # ============================================================
 # Phase 10 – Punktezählung für Casa Martens
 # Ablage: /config/packages/phase10.yaml
-# Stand: 2026-12-18 (Undo-Fix nach Testspiel, KI-Anlass „abbruch“, Archiv-Abgleich beim Rückgängig)
+# Stand: 2026-12-19 (Assist: Slot {spieler} statt {name}, tolerante Namen wie Karsten = Carsten)
 # Konvention: phase10_phase_X = Phase, an der Spieler X gerade arbeitet
 #             (1..10, 11 = alle 10 Phasen geschafft)
 # ============================================================
@@ -397,7 +397,9 @@ script:
           idx: >
             {%- set ns = namespace(i=0) -%}
             {%- for i in range(1, states('input_number.phase10_anzahl') | int(0) + 1) -%}
-              {%- if states('input_text.phase10_name_' ~ i) | lower == name | trim | lower -%}{%- set ns.i = i -%}{%- endif -%}
+              {#- tolerant für die Spracherkennung: Karsten = Carsten, Jörg = Joerg -#}
+              {%- if (states('input_text.phase10_name_' ~ i) | lower | trim | replace('ä', 'ae') | replace('ö', 'oe') | replace('ü', 'ue') | replace('ß', 'ss') | replace('k', 'c') | replace('y', 'i') | replace('ph', 'f') | replace('th', 't'))
+                  == (name | string | lower | trim | replace('ä', 'ae') | replace('ö', 'oe') | replace('ü', 'ue') | replace('ß', 'ss') | replace('k', 'c') | replace('y', 'i') | replace('ph', 'f') | replace('th', 't')) -%}{%- set ns.i = i -%}{%- endif -%}
             {%- endfor -%}
             {{ ns.i }}
           echter_name: "{{ states('input_text.phase10_name_' ~ idx) if idx > 0 else name }}"
@@ -405,7 +407,10 @@ script:
         then:
           - variables:
               antwort:
-                text: "Ich kenne keinen Mitspieler namens {{ name }}."
+                text: >-
+                  Ich kenne keinen Mitspieler namens {{ name }}. Es spielen
+                  {{ range(1, states('input_number.phase10_anzahl') | int(0) + 1) | map('string')
+                     | map('regex_replace', '^', 'input_text.phase10_name_') | map('states') | join(', ') }}.
           - stop: ""
             response_variable: antwort
       - action: input_number.set_value
@@ -767,11 +772,15 @@ automation:
 # ------------------------------------------------------------
 intent_script:
   Phase10Punkte:
+    description: >-
+      Phase 10: Minuspunkte eines Mitspielers für die laufende Runde eintragen.
+      spieler = Name des Mitspielers, punkte = Minuspunkte (Zahl), geschafft = true, wenn er seine Phase geschafft hat.
+      Für mehrere Spieler einmal pro Spieler aufrufen.
     action:
       - action: script.phase10_eingabe
         data:
-          name: "{{ name }}"
-          punkte: "{{ punkte | int(0) }}"
+          name: "{{ spieler | default('') }}"
+          punkte: "{{ punkte | default(0) | int(0) }}"
           geschafft: "{{ geschafft | default(false) }}"
           aus: false
         response_variable: r
@@ -780,10 +789,13 @@ intent_script:
     speech:
       text: "{{ action_response.text }}"
   Phase10Aus:
+    description: >-
+      Phase 10: Mitspieler hat die Runde beendet (ausgemacht/gewonnen), bekommt 0 Punkte und Phase geschafft.
+      spieler = Name des Mitspielers.
     action:
       - action: script.phase10_eingabe
         data:
-          name: "{{ name }}"
+          name: "{{ spieler | default('') }}"
           aus: true
         response_variable: r
       - stop: ""
