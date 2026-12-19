@@ -98,6 +98,8 @@ Alexa kann keine freien Zahlen an HA übergeben, darum läuft die Punkte-Eingabe
 
 ## Änderungen
 
+- 19.12.2026: Assist-Punkte-Eingabe ging nicht: der Platzhalter `{name}` ist in HA für Geräte/Entitäten reserviert, HA suchte ein Gerät „Elke“. Jetzt `{spieler}`. Namen werden tolerant verglichen (Karsten = Carsten, ä = ae, y = i), unbekannter Name nennt die Mitspieler. Die Intents haben Beschreibungen, damit Claude auch freie Sätze wie „Elke hat gewonnen, Carsten 15 Punkte“ auf mehrere Aufrufe verteilt. Tipp: lieber einen Spieler pro Satz.
+
 - 18.12.2026 (nach Testspiel): Rückgängig nimmt einen Archiv-Eintrag nur zurück, wenn er zum Undo-Puffer passt (Datum + Runden); vorher hätte es nach manuellem Aufräumen eine alte Partie löschen können. Testspiel lief durch, Assist-Sätze greifen.
 - 18.12.2026 (nach Testspiel, Teil 1): Rückgängig scheiterte mit „from_json got invalid input“, weil HA den Undo-Text in der Skript-Variable schon selbst in ein Dict umwandelt, jetzt abgefangen. KI-Spruch kennt den Anlass „abbruch“ (vorher schrieb sie bei Abbruch „diesmal bis zum Schluss“).
 - 18.12.2026: TV- und Tablet-Spieltisch im Look der alten Ravensburger-Ausgabe (button-card).
