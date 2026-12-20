@@ -96,7 +96,15 @@ Alexa kann keine freien Zahlen an HA übergeben, darum läuft die Punkte-Eingabe
 - Nach „Spiel beenden“ von Hand: Archiv-Eintrag raus, Spiel wieder offen, die Runden bleiben stehen. Ein zweites Rückgängig nimmt dann die letzte Runde zurück.
 - War die TV-Anzeige an, läuft sie nach dem Wiederöffnen weiter.
 
+## Korrektur
+
+Eingabe-Ansicht > Knopf **Korrektur** (`input_boolean.phase10_korrektur`) blendet einen Bereich ein: Runde, Geber und pro Spieler
+Gesamtpunkte und aktuelle Phase zum direkten Ändern, z. B. wenn „Phase geschafft“ in einer früheren Runde vergessen wurde (Phase + 1).
+Der Rundenverlauf bleibt, wie gespeichert. Ein „Letzte Runde rückgängig“ danach nimmt die Korrektur mit zurück.
+
 ## Änderungen
+
+- 20.12.2026 (nach dem ersten Spieleabend): Sprechblase bricht um, max. 3 Zeilen mit „…“, durchgehend weiß (button-card vererbte `white-space: nowrap`, dadurch lief Text raus und die rechte Spalte wurde abgeschnitten). KI bekommt die fertige Rangliste und den Hinweis „weniger Punkte = besser“ (sie hatte den Letzten als führend bezeichnet), höchstens 2 kurze Sätze. Neuer Korrektur-Bereich.
 
 - 19.12.2026: Assist-Punkte-Eingabe ging nicht: der Platzhalter `{name}` ist in HA für Geräte/Entitäten reserviert, HA suchte ein Gerät „Elke“. Jetzt `{spieler}`. Namen werden tolerant verglichen (Karsten = Carsten, ä = ae, y = i), unbekannter Name nennt die Mitspieler. Die Intents haben Beschreibungen, damit Claude auch freie Sätze wie „Elke hat gewonnen, Carsten 15 Punkte“ auf mehrere Aufrufe verteilt. Tipp: lieber einen Spieler pro Satz.
 

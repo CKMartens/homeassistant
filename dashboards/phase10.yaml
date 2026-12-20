@@ -138,11 +138,11 @@ button_card_templates:
             </div>`;
           }
 
-          const kommentar = attr.kommentar ? `<div class="blase">${esc(attr.kommentar)}</div>` : '';
+          const kommentar = attr.kommentar ? `<div class="blase"><div class="blase-text">${esc(attr.kommentar)}</div></div>` : '';
 
           return `
           <style>
-            .tisch{display:flex;gap:2vw;padding:1.6vw;border:.5vw dotted #4a4a4a;border-radius:1vw;min-height:${tv ? '88vh' : 'auto'};box-sizing:border-box}
+            .tisch{white-space:normal;max-width:100%;overflow:hidden;display:flex;gap:2vw;padding:1.6vw;border:.5vw dotted #4a4a4a;border-radius:1vw;min-height:${tv ? '88vh' : 'auto'};box-sizing:border-box}
             .haupt{flex:1;display:flex;flex-direction:column;gap:1.4vw;min-width:0}
             .kopf{display:flex;align-items:baseline;gap:2vw;flex-wrap:wrap}
             .logo{font-family:'Kaushan Script','Segoe Script','Brush Script MT',cursive;font-style:italic;font-weight:700;
@@ -175,10 +175,12 @@ button_card_templates:
             .name{font-weight:800;font-size:${tv ? '1.5vw' : '1.05rem'};margin-top:4%}
             .pkt{font-size:${tv ? '1.1vw' : '.85rem'};color:#333}
             .aufg{font-size:${tv ? '.8vw' : '.65rem'};color:#777;text-align:center;padding:0 24%;margin-bottom:22%;min-height:2.2em}
-            .blase{position:relative;background:#fbfaf6;color:#222;border-radius:1.2vw;padding:1vw 1.6vw;
-                  font-size:${tv ? '1.8vw' : '1.1rem'};font-family:Arial,Helvetica,sans-serif;max-width:60vw;margin-top:auto}
-            .blase:after{content:'';position:absolute;left:3vw;top:-1vw;border:1vw solid transparent;border-bottom-color:#fbfaf6;border-top:0}
-            .seite{width:26vw;display:flex;flex-direction:column;gap:1.4vw;font-family:Arial,Helvetica,sans-serif}
+            .blase{position:relative;background:#fff;color:#222;border-radius:1.2vw;padding:1vw 1.6vw;box-sizing:border-box;
+                  width:100%;max-width:100%;margin-top:auto;font-family:Arial,Helvetica,sans-serif}
+            .blase-text{font-size:${tv ? '1.7vw' : '1.05rem'};line-height:1.35;white-space:normal;overflow-wrap:anywhere;
+                  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+            .blase:after{content:'';position:absolute;left:3vw;top:-1vw;border:1vw solid transparent;border-bottom-color:#fff;border-top:0}
+            .seite{width:24vw;flex:0 0 24vw;display:flex;flex-direction:column;gap:1.4vw;font-family:Arial,Helvetica,sans-serif}
             .box{border:.25vw dotted #4a4a4a;border-radius:1vw;padding:1vw;color:#ddd}
             .titel{color:#f7c623;font-weight:700;font-size:1.4vw;margin-bottom:.6vw}
             .rz{font-size:1vw;margin:.35vw 0;line-height:1.4}
@@ -369,6 +371,125 @@ views:
                 grund: abgebrochen
               confirmation:
                 text: Spiel jetzt beenden und werten (höchste Phase, dann wenigste Punkte)?
+          - type: button
+            name: Korrektur
+            icon: mdi:pencil
+            entity: input_boolean.phase10_korrektur
+            show_state: false
+            tap_action:
+              action: toggle
+      - type: conditional
+        conditions:
+          - condition: state
+            entity: input_boolean.phase10_korrektur
+            state: "on"
+        card:
+          type: vertical-stack
+          cards:
+            - type: markdown
+              content: >-
+                ### ✏️ Korrektur
+
+                Gesamtpunkte und aktuelle Phase direkt ändern, z. B. wenn bei einer früheren Runde
+                „Phase geschafft“ vergessen wurde (Phase + 1). Runde und Geber gelten für die
+                **nächste** Runde. Der Rundenverlauf am Rand bleibt, wie er gespeichert wurde.
+                Wird danach „Letzte Runde rückgängig“ gedrückt, ist die Korrektur wieder weg.
+            - type: entities
+              entities:
+                - entity: input_number.phase10_runde
+                  name: Runde
+                - entity: input_number.phase10_geber
+                  name: Geber (Platz-Nummer)
+            - type: conditional
+              conditions:
+                - condition: numeric_state
+                  entity: input_number.phase10_anzahl
+                  above: 0.5
+              card:
+                type: entities
+                title: "Platz 1"
+                entities:
+                  - entity: input_text.phase10_name_1
+                    name: Name
+                  - entity: input_number.phase10_punkte_1
+                    name: Punkte gesamt
+                  - entity: input_number.phase10_phase_1
+                    name: Aktuelle Phase (11 = alle geschafft)
+            - type: conditional
+              conditions:
+                - condition: numeric_state
+                  entity: input_number.phase10_anzahl
+                  above: 1.5
+              card:
+                type: entities
+                title: "Platz 2"
+                entities:
+                  - entity: input_text.phase10_name_2
+                    name: Name
+                  - entity: input_number.phase10_punkte_2
+                    name: Punkte gesamt
+                  - entity: input_number.phase10_phase_2
+                    name: Aktuelle Phase (11 = alle geschafft)
+            - type: conditional
+              conditions:
+                - condition: numeric_state
+                  entity: input_number.phase10_anzahl
+                  above: 2.5
+              card:
+                type: entities
+                title: "Platz 3"
+                entities:
+                  - entity: input_text.phase10_name_3
+                    name: Name
+                  - entity: input_number.phase10_punkte_3
+                    name: Punkte gesamt
+                  - entity: input_number.phase10_phase_3
+                    name: Aktuelle Phase (11 = alle geschafft)
+            - type: conditional
+              conditions:
+                - condition: numeric_state
+                  entity: input_number.phase10_anzahl
+                  above: 3.5
+              card:
+                type: entities
+                title: "Platz 4"
+                entities:
+                  - entity: input_text.phase10_name_4
+                    name: Name
+                  - entity: input_number.phase10_punkte_4
+                    name: Punkte gesamt
+                  - entity: input_number.phase10_phase_4
+                    name: Aktuelle Phase (11 = alle geschafft)
+            - type: conditional
+              conditions:
+                - condition: numeric_state
+                  entity: input_number.phase10_anzahl
+                  above: 4.5
+              card:
+                type: entities
+                title: "Platz 5"
+                entities:
+                  - entity: input_text.phase10_name_5
+                    name: Name
+                  - entity: input_number.phase10_punkte_5
+                    name: Punkte gesamt
+                  - entity: input_number.phase10_phase_5
+                    name: Aktuelle Phase (11 = alle geschafft)
+            - type: conditional
+              conditions:
+                - condition: numeric_state
+                  entity: input_number.phase10_anzahl
+                  above: 5.5
+              card:
+                type: entities
+                title: "Platz 6"
+                entities:
+                  - entity: input_text.phase10_name_6
+                    name: Name
+                  - entity: input_number.phase10_punkte_6
+                    name: Punkte gesamt
+                  - entity: input_number.phase10_phase_6
+                    name: Aktuelle Phase (11 = alle geschafft)
       - type: entities
         title: Neues Spiel
         entities:

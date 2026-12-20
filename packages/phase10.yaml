@@ -1,7 +1,7 @@
 # ============================================================
 # Phase 10 – Punktezählung für Casa Martens
 # Ablage: /config/packages/phase10.yaml
-# Stand: 2026-12-19 (Assist: Slot {spieler} statt {name}, tolerante Namen wie Karsten = Carsten)
+# Stand: 2026-12-20 (Korrektur-Schalter, KI: weniger Punkte = besser; 19.12.: Assist-Slot {spieler})
 # Konvention: phase10_phase_X = Phase, an der Spieler X gerade arbeitet
 #             (1..10, 11 = alle 10 Phasen geschafft)
 # ============================================================
@@ -13,6 +13,9 @@ input_boolean:
   phase10_tv:
     name: Phase 10 – TV-Anzeige aktiv
     icon: mdi:television-play
+  phase10_korrektur:
+    name: Phase 10 – Korrektur anzeigen
+    icon: mdi:pencil
   phase10_geschafft_1:
     name: Phase 10 – Platz 1 Phase geschafft
     icon: mdi:check-bold
@@ -701,6 +704,15 @@ script:
             {% for i in range(1, n + 1) %}{{ states('input_text.phase10_name_' ~ i) }}: Phase {{ states('input_number.phase10_phase_' ~ i) | int }}{{ ' (alle 10 geschafft)' if states('input_number.phase10_phase_' ~ i) | int == 11 }}, {{ states('input_number.phase10_punkte_' ~ i) | int }} Punkte{{ ' [gibt als Nächstes]' if states('input_number.phase10_geber') | int == i }}
             {% endfor %}
           runden: "{{ (state_attr('sensor.phase10', 'runden') or [])[-4:] | to_json }}"
+          rang: >
+            {%- set ns = namespace(l=[]) -%}
+            {%- for i in range(1, n + 1) -%}
+              {%- set ns.l = ns.l + [{'n': states('input_text.phase10_name_' ~ i), 'ph': states('input_number.phase10_phase_' ~ i) | int(1),
+                 'pk': states('input_number.phase10_punkte_' ~ i) | int(0)}] -%}
+            {%- endfor -%}
+            {%- for p in ns.l | sort(attribute='pk') | sort(attribute='ph', reverse=true) -%}
+              {{ loop.index }}. {{ p.n }} (Phase {{ p.ph }}, {{ p.pk }} Punkte){{ '; ' if not loop.last }}
+            {%- endfor -%}
           archiv: "{{ (state_attr('sensor.phase10', 'archiv') or [])[-15:] | to_json }}"
       - action: ai_task.generate_data
         continue_on_error: true
@@ -711,12 +723,16 @@ script:
           instructions: >
             Du bist der humorvolle Spielkommentator für einen Familien-Spieleabend Phase 10
             bei Familie Martens. Schreib EINEN kurzen, freundlich-frechen Satz auf Deutsch
-            (maximal 160 Zeichen, gern ein Emoji), der auf dem Fernseher angezeigt wird.
+            (maximal 140 Zeichen, gern ein Emoji), der auf dem Fernseher angezeigt wird.
             Anlass: {{ anlass }} (start = Spielbeginn, runde = nach einer Runde, ende = jemand hat Phase 10 geschafft und gewinnt,
             abbruch = das Spiel wurde HEUTE vorzeitig abgebrochen und nach Wertung entschieden: höchste Phase, dann wenigste Punkte;
             sag dann nicht, dass es diesmal bis zum Schluss ging).
             Ziehe wenn möglich Vergleiche zu früheren Partien (Siege, Revanche, Punkte, Aufholjagd).
-            Niemals gemein werden. Nur der Satz, keine Anführungszeichen.
+            WICHTIG: Bei Phase 10 sind WENIGER Punkte besser. Es führt, wer die höchste Phase hat,
+            bei gleicher Phase der mit den wenigsten Punkten. Halte dich an die Rangliste unten.
+            Niemals gemein werden. Höchstens 2 kurze Sätze. Nur der Text, keine Anführungszeichen.
+
+            Rangliste (Platz 1 führt): {{ rang }}
 
             Aktueller Stand (Runde {{ states('input_number.phase10_runde') | int }}):
             {{ stand }}
