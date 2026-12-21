@@ -1,7 +1,7 @@
 # ============================================================
 # Phase 10 – Punktezählung für Casa Martens
 # Ablage: /config/packages/phase10.yaml
-# Stand: 2026-12-18 (Undo-Fix nach Testspiel, KI-Anlass „abbruch“, Archiv-Abgleich beim Rückgängig)
+# Stand: 2026-12-20 (Korrektur-Schalter, KI: weniger Punkte = besser; 19.12.: Assist-Slot {spieler})
 # Konvention: phase10_phase_X = Phase, an der Spieler X gerade arbeitet
 #             (1..10, 11 = alle 10 Phasen geschafft)
 # ============================================================
@@ -13,6 +13,9 @@ input_boolean:
   phase10_tv:
     name: Phase 10 – TV-Anzeige aktiv
     icon: mdi:television-play
+  phase10_korrektur:
+    name: Phase 10 – Korrektur anzeigen
+    icon: mdi:pencil
   phase10_geschafft_1:
     name: Phase 10 – Platz 1 Phase geschafft
     icon: mdi:check-bold
@@ -397,7 +400,9 @@ script:
           idx: >
             {%- set ns = namespace(i=0) -%}
             {%- for i in range(1, states('input_number.phase10_anzahl') | int(0) + 1) -%}
-              {%- if states('input_text.phase10_name_' ~ i) | lower == name | trim | lower -%}{%- set ns.i = i -%}{%- endif -%}
+              {#- tolerant für die Spracherkennung: Karsten = Carsten, Jörg = Joerg -#}
+              {%- if (states('input_text.phase10_name_' ~ i) | lower | trim | replace('ä', 'ae') | replace('ö', 'oe') | replace('ü', 'ue') | replace('ß', 'ss') | replace('k', 'c') | replace('y', 'i') | replace('ph', 'f') | replace('th', 't'))
+                  == (name | string | lower | trim | replace('ä', 'ae') | replace('ö', 'oe') | replace('ü', 'ue') | replace('ß', 'ss') | replace('k', 'c') | replace('y', 'i') | replace('ph', 'f') | replace('th', 't')) -%}{%- set ns.i = i -%}{%- endif -%}
             {%- endfor -%}
             {{ ns.i }}
           echter_name: "{{ states('input_text.phase10_name_' ~ idx) if idx > 0 else name }}"
@@ -405,7 +410,10 @@ script:
         then:
           - variables:
               antwort:
-                text: "Ich kenne keinen Mitspieler namens {{ name }}."
+                text: >-
+                  Ich kenne keinen Mitspieler namens {{ name }}. Es spielen
+                  {{ range(1, states('input_number.phase10_anzahl') | int(0) + 1) | map('string')
+                     | map('regex_replace', '^', 'input_text.phase10_name_') | map('states') | join(', ') }}.
           - stop: ""
             response_variable: antwort
       - action: input_number.set_value
@@ -696,6 +704,15 @@ script:
             {% for i in range(1, n + 1) %}{{ states('input_text.phase10_name_' ~ i) }}: Phase {{ states('input_number.phase10_phase_' ~ i) | int }}{{ ' (alle 10 geschafft)' if states('input_number.phase10_phase_' ~ i) | int == 11 }}, {{ states('input_number.phase10_punkte_' ~ i) | int }} Punkte{{ ' [gibt als Nächstes]' if states('input_number.phase10_geber') | int == i }}
             {% endfor %}
           runden: "{{ (state_attr('sensor.phase10', 'runden') or [])[-4:] | to_json }}"
+          rang: >
+            {%- set ns = namespace(l=[]) -%}
+            {%- for i in range(1, n + 1) -%}
+              {%- set ns.l = ns.l + [{'n': states('input_text.phase10_name_' ~ i), 'ph': states('input_number.phase10_phase_' ~ i) | int(1),
+                 'pk': states('input_number.phase10_punkte_' ~ i) | int(0)}] -%}
+            {%- endfor -%}
+            {%- for p in ns.l | sort(attribute='pk') | sort(attribute='ph', reverse=true) -%}
+              {{ loop.index }}. {{ p.n }} (Phase {{ p.ph }}, {{ p.pk }} Punkte){{ '; ' if not loop.last }}
+            {%- endfor -%}
           archiv: "{{ (state_attr('sensor.phase10', 'archiv') or [])[-15:] | to_json }}"
       - action: ai_task.generate_data
         continue_on_error: true
@@ -706,12 +723,16 @@ script:
           instructions: >
             Du bist der humorvolle Spielkommentator für einen Familien-Spieleabend Phase 10
             bei Familie Martens. Schreib EINEN kurzen, freundlich-frechen Satz auf Deutsch
-            (maximal 160 Zeichen, gern ein Emoji), der auf dem Fernseher angezeigt wird.
+            (maximal 140 Zeichen, gern ein Emoji), der auf dem Fernseher angezeigt wird.
             Anlass: {{ anlass }} (start = Spielbeginn, runde = nach einer Runde, ende = jemand hat Phase 10 geschafft und gewinnt,
             abbruch = das Spiel wurde HEUTE vorzeitig abgebrochen und nach Wertung entschieden: höchste Phase, dann wenigste Punkte;
             sag dann nicht, dass es diesmal bis zum Schluss ging).
             Ziehe wenn möglich Vergleiche zu früheren Partien (Siege, Revanche, Punkte, Aufholjagd).
-            Niemals gemein werden. Nur der Satz, keine Anführungszeichen.
+            WICHTIG: Bei Phase 10 sind WENIGER Punkte besser. Es führt, wer die höchste Phase hat,
+            bei gleicher Phase der mit den wenigsten Punkten. Halte dich an die Rangliste unten.
+            Niemals gemein werden. Höchstens 2 kurze Sätze. Nur der Text, keine Anführungszeichen.
+
+            Rangliste (Platz 1 führt): {{ rang }}
 
             Aktueller Stand (Runde {{ states('input_number.phase10_runde') | int }}):
             {{ stand }}
@@ -767,11 +788,15 @@ automation:
 # ------------------------------------------------------------
 intent_script:
   Phase10Punkte:
+    description: >-
+      Phase 10: Minuspunkte eines Mitspielers für die laufende Runde eintragen.
+      spieler = Name des Mitspielers, punkte = Minuspunkte (Zahl), geschafft = true, wenn er seine Phase geschafft hat.
+      Für mehrere Spieler einmal pro Spieler aufrufen.
     action:
       - action: script.phase10_eingabe
         data:
-          name: "{{ name }}"
-          punkte: "{{ punkte | int(0) }}"
+          name: "{{ spieler | default('') }}"
+          punkte: "{{ punkte | default(0) | int(0) }}"
           geschafft: "{{ geschafft | default(false) }}"
           aus: false
         response_variable: r
@@ -780,10 +805,13 @@ intent_script:
     speech:
       text: "{{ action_response.text }}"
   Phase10Aus:
+    description: >-
+      Phase 10: Mitspieler hat die Runde beendet (ausgemacht/gewonnen), bekommt 0 Punkte und Phase geschafft.
+      spieler = Name des Mitspielers.
     action:
       - action: script.phase10_eingabe
         data:
-          name: "{{ name }}"
+          name: "{{ spieler | default('') }}"
           aus: true
         response_variable: r
       - stop: ""
