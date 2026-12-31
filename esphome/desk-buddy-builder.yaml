@@ -10,5 +10,9 @@ packages:
   desk_buddy:
     url: https://github.com/ckmartens/homeassistant
     ref: main
-    files: [esphome/desk-buddy.yaml]
+    files:
+      - esphome/desk-buddy.yaml
+      # Mikrofon, Sprachassistent und Geräusch-Reaktion: Raute entfernen und neu installieren.
+      # Zurück ohne Audio: Raute wieder davor und neu installieren.
+      # - esphome/desk-buddy-audio.yaml
     refresh: 0s

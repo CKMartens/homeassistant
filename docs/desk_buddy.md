@@ -2,7 +2,9 @@
 
 Ein kleiner Schreibtisch-Kumpel: animiertes Roboter-Gesicht auf dem Freenove ESP32-S3 3,5" Touch-Display, dazu Uhrzeit und HA-Daten. Läuft mit ESPHome + LVGL, die Laune kommt aus Home Assistant.
 
-Stand v1.1 (2026-11-29): läuft auf der Hardware (Display, Gesicht, Animationen). Seit v1.1 im **Hochformat** (320×480, USB-C unten), damit Kevin Chromiks Gehäuse-Druckdateien passen: Gesicht oben, Uhrzeit, Außentemperatur, CO₂ und Wetter darunter.
+**Stand 2026-12-31:** v1.6 läuft auf der Hardware. v2.0 (Lüftungsampel, Mikrofon, Sprachassistent) ist vorbereitet: Konfiguration geprüft, aber weder kompiliert noch geflasht noch in HA eingespielt. Reihenfolge zum Umsetzen: [v2.0 einspielen](#v20-einspielen).
+
+Seit v1.1 im **Hochformat** (320×480, USB-C unten), damit Kevin Chromiks Gehäuse-Druckdateien passen: Gesicht oben, Uhrzeit, Innen- und Außenwerte darunter.
 
 ## Dateien
 
@@ -10,9 +12,10 @@ Stand v1.1 (2026-11-29): läuft auf der Hardware (Display, Gesicht, Animationen)
 |---|---|
 | [`esphome/desk-buddy-builder.yaml`](../esphome/desk-buddy-builder.yaml) | Kurzer Stub für den Device Builder, zieht die eigentliche YAML aus diesem Repo |
 | [`esphome/desk-buddy.yaml`](../esphome/desk-buddy.yaml) | ESPHome-Gerät: Display, Touch, Backlight, LED, Akku, HA-Sensoren, LVGL-Seiten |
+| [`esphome/desk-buddy-audio.yaml`](../esphome/desk-buddy-audio.yaml) | Optionaler Zusatz: Mikrofon, Wake-Word, Sprachassistent, Lautsprecher, Geräusch-Reaktion |
 | [`esphome/components/desk_buddy_face/`](../esphome/components/desk_buddy_face) | External Component: das Gesicht (Augen, Lider, Brauen, Mund, Blinzeln, Umschauen, Effekte) |
 | [`esphome/components/st77922_touch/`](../esphome/components/st77922_touch) | External Component: Touch-Treiber für den ST77922 (Touch sitzt im Panel-Chip) |
-| [`packages/desk_buddy.yaml`](../packages/desk_buddy.yaml) | HA: `sensor.desk_buddy_stimmung` + Test-Auswahl |
+| [`packages/desk_buddy.yaml`](../packages/desk_buddy.yaml) | HA: `sensor.desk_buddy_stimmung`, `sensor.desk_buddy_luftungsbedarf` + Test-Auswahl |
 
 Die beiden Components zieht ESPHome direkt aus diesem Repo (`external_components`, `ref: main`). Kopieren musst du nur die YAML.
 
@@ -22,12 +25,12 @@ Die beiden Components zieht ESPHome direkt aus diesem Repo (`external_components
 |---|---|
 | Display ST77922, 320×480, QSPI | CS 10, SCLK 12, D0 11, D1 13, D2 14, D3 9, Backlight 41 (PWM). Schreibfenster müssen auf 4 Pixel ausgerichtet sein (`draw_rounding: 4`, macht das ESPHome-Modell) |
 | Touch (im ST77922) | I²C 0x55, SDA 38, SCL 39, RST 48, INT 47, 16-Bit-Register |
-| Audio ES8311 | I²C 0x18 (gleicher Bus), I²S MCLK 17, BCLK 18, WS 21, DOUT 15, DIN 16, Verstärker-Enable GPIO1 |
+| Audio ES8311 | I²C 0x18 (gleicher Bus), I²S MCLK 17, BCLK 18, WS 21, DOUT 15, DIN 16, Verstärker-Enable GPIO1 (an bei LOW), analoges MEMS-Mikro am Codec |
 | RGB-LED WS2812 | GPIO40 |
 | Akku | ADC GPIO8, Teiler 1:2 |
 | Taste | GPIO0 (Boot) |
 | SD (SD_MMC 4-Bit) | CLK 5, CMD 4, D0 6, D1 7, D2 2, D3 3 |
-| Speicher | 16 MB Flash, PSRAM (Typ nicht dokumentiert, Config nimmt octal) |
+| Speicher | 16 MB Flash, 8 MB PSRAM octal (ESP32-S3R8 laut Schaltplan) |
 
 ESPHome kennt das Panel seit 2026.11 als `mipi_spi`-Modell `ES3C35P` (LCDwiki-Board mit demselben ST77922, CS ebenfalls GPIO10).
 
@@ -52,7 +55,7 @@ Wer lieber die volle YAML im Builder hat: nach jedem Merge den Inhalt von `espho
 
 - **Gesicht antippen**: Buddy guckt kurz überrascht, HA bekommt das Event `esphome.desk_buddy_tap` (Daten: `stimmung`). Damit kannst du später z. B. das Schreibtischlicht schalten.
 - **Infoleiste unten**: Uhrzeit, darunter Büro innen (Temperatur, Luftfeuchte), darunter außen (Wetter-Icon, Ecowitt-Temperatur, Wetter von `weather.forecast_home`). Icons aus Material Design Icons, nur die benötigten Glyphen werden eingebaut.
-- **Lange drücken**: Infoseite mit Bürotemperatur, Luftfeuchte, CO₂, PM2.5, Außen, Wetter, Schreibtisch- und Server-Verbrauch. Antippen bringt dich zurück.
+- **Lange drücken**: Infoseite mit Bürotemperatur, Luftfeuchte, Lüftungsbedarf, PM2.5, Außen, Wetter, Schreibtisch- und Server-Verbrauch. Antippen bringt dich zurück.
 - **Boot-Taste**: kurz fröhlich.
 - **Nachts** (Stimmung `schlaeft`) dimmt das Backlight auf 12 %, sonst 85 %. Das Backlight ist auch als `light.buro_desk_buddy_display` in HA.
 - **Testen**: `input_select.desk_buddy_stimmung_test` auf einen Ausdruck stellen, zurück auf „Automatik“. Oder Aktion `esphome.desk_buddy_set_mood` mit `mood: lueften`.
@@ -66,14 +69,16 @@ Wer lieber die volle YAML im Builder hat: nach jedem Merge den Inhalt von `espho
 | Stimmung | Wann (Package) | Aussehen |
 |---|---|---|
 | `schlaeft` | 23–6 Uhr | Augen zu, langsames Atmen, Display gedimmt |
-| `lueften` | CO₂ Büro ≥ 1400 ppm | rot, böse Brauen, Mundwinkel runter, schüttelt sich alle paar Sekunden |
-| `genervt` | CO₂ ≥ 1000 ppm | orange, halb geschlossene Augen, böse Brauen, gerader Mund |
+| `lueften` | Lüftungsbedarf ≥ 95 % | rot, böse Brauen, Mundwinkel runter, schüttelt sich alle paar Sekunden |
+| `genervt` | Lüftungsbedarf ≥ 60 % | orange, halb geschlossene Augen, böse Brauen, gerader Mund |
 | `frierend` | Büro < 18 °C | eisblau, besorgte Brauen, zittert |
 | `schwitzen` | Büro > 26 °C | gelb, besorgte Brauen, Schweißtropfen läuft |
 | `muede` | 21–23 Uhr, 6–7 Uhr | Lider halb unten, gerader Mund |
 | `froehlich` | sonnig oder Wochenende | „^^“-Augen, breites Grinsen |
 | `entspannt` | sonst | runde Augen, kleines Lächeln |
-| `ueberrascht` | beim Antippen | große Augen, hochgezogene Brauen, „O“-Mund |
+| `ueberrascht` | beim Antippen, bei plötzlichem Krach | große Augen, hochgezogene Brauen, „O“-Mund |
+
+Dazu kommen drei Gesichter, die nur der Sprachassistent zeigt: `zuhoeren` (grün, große Augen), `denken` (lila, Blick wandert), `sprechen` (Mund bewegt sich).
 
 Die Reihenfolge oben ist die Priorität. Blinzeln (manchmal doppelt) und Umschauen laufen auf dem Gerät. Schwellen stehen im Package und lassen sich ohne neues Flashen ändern. Aussehen und neue Ausdrücke stehen in `desk_buddy_face.cpp` (Tabelle `MOODS`), Name in Package und `input_select` mitpflegen.
 
@@ -176,9 +181,74 @@ display:
 | 1.5 | 2026-11-29 | Infoleiste dreizeilig: Uhrzeit / innen Temperatur + Luftfeuchte / außen Wetter-Icon (MDI), Temperatur, Wetter. Dezimalkomma. CO₂ nur noch auf der Infoseite und über die Gesichtsfarbe |
 | 1.6 | 2026-12-01 | CO₂, Temperatur, Luftfeuchte und PM2.5 aus dem neuen Büro-ALPSTUGA per Matter (`sensor.buro_buro_luftgutesensor_*`), Package angepasst |
 
+| 2.0 | vorbereitet 2026-12-31 | Lüftungsampel statt CO₂, optionaler Audio-Zusatz (Sprachassistent, Geräusch-Reaktion, Lautsprecher), drei neue Gesichter |
+
+## Lüftungsampel (statt CO₂)
+
+Die CO₂-Werte des ALPSTUGA sind für die Laune zu ungenau, und ein zusätzlicher Sensor passt nicht mehr ins vorhandene Gehäuse. Deshalb rechnet HA einen Lüftungsbedarf aus dem, was schon da ist: `sensor.desk_buddy_luftungsbedarf`, 0 bis 100 %.
+
+| Lage | Wirkung | Zeit |
+|---|---|---|
+| Fenster zu, Schreibtisch in Betrieb und jemand zuhause | steigt | 0 → 100 % in 120 min |
+| Fenster offen (`binary_sensor.homeatic_ip_drehgriff_buro_…`) | sinkt | 100 → 0 % in 10 min |
+| Fenster zu, niemand am Platz | sinkt langsam | 100 → 0 % in 300 min |
+
+Ab 60 % (nach ca. 72 min) guckt der Buddy genervt, ab 95 % (ca. 114 min) will er gelüftet werden.
+
+- **Es ist eine Schätzung, keine Messung.** Die 120 min gehen von rund 35 m³ Raum und einer Person aus (grob 20 l CO₂ pro Stunde, also etwa 500 ppm Anstieg pro Stunde ohne Luftwechsel). Andere Raumgröße: `min_voll` im gleichen Verhältnis ändern. Besuch oder eine offene Bürotür kennt die Rechnung nicht.
+- **`watt_belegt` (40 W) ist geraten.** Einmal den Verbrauch `sensor.buro_schreibtisch_verbrauch_leistung` im Standby und beim Arbeiten ablesen und den Wert dazwischen setzen.
+- Gekippt zählt wie offen, falls der Drehgriff das als „offen“ meldet. Kippen lüftet langsamer, dann eher `min_leer: 30`.
+- Alle Werte stehen oben im Package unter `variables`. Ändern, Template-Entitäten neu laden, fertig, kein Flashen.
+
+VOC gibt es im Büro nicht. PM2.5 vom ALPSTUGA taugt nicht als Ersatz: Feinstaub sagt nichts über verbrauchte Luft.
+
+## Audio und Sprache
+
+Zusatzdatei [`esphome/desk-buddy-audio.yaml`](../esphome/desk-buddy-audio.yaml), im Builder-Stub per Raute zu- und abschaltbar.
+
+**Ablauf:** Wake-Word wird auf dem ESP32 erkannt → erst dann geht Ton an HA → Spracherkennung (HA Cloud) → Assistent → Sprachausgabe (HA Cloud) → Lautsprecher am Buddy. Das Gesicht zeigt Zuhören, Nachdenken und Sprechen. Doppelklick auf die Boot-Taste startet ohne Wake-Word.
+
+**Zwei Wake-Words, zwei Assistenten.** „Okay Nabu“ und „Hey Jarvis“ sind eingebaut („Alexa“ nicht, im Büro steht ein Echo Dot). Im Gerät in HA lassen sich zwei Wake-Words mit je einem Assistenten belegen. Vorschlag:
+
+| Wake-Word | Assistent | Wofür |
+|---|---|---|
+| Okay Nabu | Home Assistant (lokal) | Licht, Jalousie, Werte: schnell und ohne API-Kosten |
+| Hey Jarvis | Claude (`conversation.claude_conversation`) | freie Fragen, Zusammenhänge |
+
+**Claude:** Die Anthropic-Integration liefert einen Gesprächsagenten für Assist und kann freigegebene Geräte steuern ([HA-Doku](https://www.home-assistant.io/integrations/anthropic/)). Spracherkennung und Sprachausgabe kommen nicht von ihr, das macht HA Cloud. Die Pipeline „Claude“ gibt es schon. Es ist Claude über die API: Er kennt das Haus über HA, aber nicht die Chats und Threads aus dem Projekt. Jede Frage kostet API-Guthaben.
+
+**Entitäten** (Präfix `buro_desk_buddy_`): Schalter *Wake-Word* und *Geräusch-Reaktion*, Sensor *Geräuschpegel*, Regler *Schreck-Schwelle*, Media-Player *Lautsprecher*. Sind beide Schalter aus, ist das Mikrofon aus.
+
+**Geräusch-Reaktion:** Springt der Pegel um mehr als die Schreck-Schwelle (Standard 22 dB) über den Grundpegel, guckt der Buddy überrascht und HA bekommt `esphome.desk_buddy_geraeusch`. Nicht, solange er schläft oder selbst spricht. Der Geräuschpegel ist in dBFS (0 = Vollausschlag), keine geeichten dB(A).
+
+**Grenzen:**
+- Ein Mikro, keine Echounterdrückung: Während der Antwort hört er nicht zu. Musik im Raum stört.
+- Die HA-Cloud-Spracherkennung war beim Phase-10-Abend am Tisch mit mehreren Leuten unbrauchbar. Allein am Schreibtisch sollte es besser gehen, das muss der Test zeigen.
+- Der Lautsprecher muss am SPK-Anschluss des Boards hängen.
+
+## v2.0 einspielen
+
+In dieser Reihenfolge, jede Stufe läuft für sich:
+
+1. **HA-Package:** `packages/desk_buddy.yaml` nach `/config/packages/`, Konfiguration prüfen, Template-Entitäten neu laden. `sensor.desk_buddy_luftungsbedarf` muss existieren. Dann `watt_belegt` anpassen.
+2. **Firmware ohne Audio:** PR mergen, im Device Builder *Install → Wirelessly*. Unten steht beim Start `v2.0`, die Infoseite zeigt „Lüften“ statt „CO₂ Büro“.
+3. **Audio dazu:** im Stub im Builder den Block `files:` aus [`desk-buddy-builder.yaml`](../esphome/desk-buddy-builder.yaml) übernehmen, die Raute vor `desk-buddy-audio.yaml` entfernen, neu installieren.
+4. **Lautsprecher:** in HA am Media-Player eine kurze Ansage abspielen.
+5. **Mikrofon:** *Geräuschpegel* beobachten: in Ruhe deutlich niedriger als beim Reden. Klatschen → überraschtes Gesicht.
+6. **Sprache:** Pipelines zuweisen, „Okay Nabu, wie warm ist es im Büro?“, danach „Hey Jarvis, …“.
+
+| Symptom | Abhilfe |
+|---|---|
+| Wake-Word reagiert kaum | `mic_gain` 24DB → 30DB oder 36DB |
+| Aussetzer oder verzerrte Aufnahme | `mic_gain` → 18DB |
+| Kein Ton, Log ok | Lautsprecher am SPK-Anschluss? GPIO1 muss beim Abspielen LOW sein |
+| Neustarts oder Ruckeln mit Audio | Raute wieder vor die Audio-Datei, neu installieren, Log aufheben |
+
+Quellen für die Audio-Werte: Freenoves `Sketch_07.2_Echo` und der [3,5"-Schaltplan](https://github.com/Freenove/Freenove_ESP32_S3_Display); dieselben Pins nutzt [ein Sprachassistent für genau dieses Board](https://github.com/Beast12/jarvis-voice-assistant-freenove) (eigene Firmware, nicht ESPHome).
+
 ## Plan v2 (Weihnachtsurlaub 2026)
 
-Mit Carsten am 2026-12-02 abgestimmt, Start im Weihnachtsurlaub. Reihenfolge: erst Touch-Gesten und Geräusch-Reaktion (reine Firmware, keine neue Hardware), Sprachbefehle danach.
+Mit Carsten am 2026-12-02 abgestimmt. Stand 2026-12-31: Geräusch-Reaktion und Sprachbefehle sind in v2.0 vorbereitet (oben). **Offen:** Touch-Gesten, Husten-Erkennung, feste Blickrichtung bei Geräuschen.
 
 ### 1. Touch-Gesten
 
@@ -199,14 +269,8 @@ Umsetzung: LVGL-Events auf `face_area` (`on_click` mit Zähler + Timer für Dopp
 - Schwellen als `number`-Entitäten in HA einstellbar, Schalter „Geräusch-Reaktion“ (z. B. nachts aus)
 - **Blickrichtung:** Das Board hat nur ein Mikro (ES8311 mono), Richtung ist damit nicht messbar. Stattdessen: einstellbare feste Richtung (z. B. zur Bürotür) oder Auslöser aus HA (Türkontakt/Bewegungsmelder im Büro) -> `look()` in diese Richtung
 
-### 3. Später: Sprachbefehle
-
-- `micro_wake_word` + `voice_assistant` (HA Assist), Lautsprecher über ES8311 + Verstärker (Enable GPIO1)
-- Gesicht zeigt Zuhören / Nachdenken / Sprechen
-- Mikro wird dann zwischen Wake-Word und `sound_level` geteilt, vorher prüfen, ob beides parallel läuft
-
 ## Ideen für später
 
-- Sounds über den ES8311 (`i2s_audio` + `speaker`), z. B. ein „Pling“ beim Lüften
+- „Pling“ oder Ansage beim Lüften (über den Lautsprecher aus dem Audio-Zusatz)
 - Kalender-Termine, Karl-Status, Ladestand der Autos
 - Status-LED passend zur Stimmung

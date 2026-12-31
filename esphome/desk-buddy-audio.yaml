@@ -1,0 +1,245 @@
+# Desk Buddy – Audio-Zusatz: Mikrofon, Sprachassistent, Lautsprecher, Geräusch-Reaktion
+#
+# Stand: v2.0 (2026-12-31), Konfiguration geprüft, noch NICHT auf der Hardware getestet.
+# Doku:  docs/desk_buddy.md, Abschnitt "Audio und Sprache"
+#
+# Kommt über den Builder-Stub zusätzlich zu desk-buddy.yaml dazu (nicht allein nutzbar).
+# Pins, 16 kHz / 16 Bit / linker Kanal, analoges Mikro und Verstärker "an bei LOW" stammen aus
+# Freenoves Sketch_07.2_Echo und dem Schaltplan des 3,5"-Boards.
+#
+# Das Wake-Word läuft auf dem Gerät. Ton geht erst nach dem Wake-Word an HA.
+
+substitutions:
+  wake_word: okay_nabu # nicht "alexa": im Büro steht ein Echo Dot
+  wake_word_2: hey_jarvis # zweites Wort, in HA einem zweiten Assistenten zuweisbar (z. B. Claude)
+
+esphome:
+  on_boot:
+    - priority: -200
+      then:
+        # sound_level startet das Mikro von selbst; war der Schalter aus, wieder stoppen
+        - if:
+            condition:
+              switch.is_off: sound_reaction
+            then:
+              - sound_level.stop: noise
+
+i2s_audio:
+  - id: i2s_codec
+    i2s_mclk_pin: 17
+    i2s_bclk_pin: 18
+    i2s_lrclk_pin: 21
+    full_duplex: true # Mikro und Lautsprecher teilen sich den Bus gleichzeitig
+
+audio_dac:
+  - platform: es8311
+    id: codec
+    i2c_id: bus_i2c
+    address: 0x18
+    sample_rate: 16000
+    bits_per_sample: 16bit
+    use_microphone: false # true hieße PDM-Digitalmikro; hier sitzt ein analoges am Codec
+    mic_gain: 24DB # zu leise -> 30DB/36DB, übersteuert -> 18DB
+
+microphone:
+  - platform: i2s_audio
+    id: mic
+    i2s_audio_id: i2s_codec
+    adc_type: external
+    i2s_din_pin: 16
+    channel: left
+    sample_rate: 16000
+    bits_per_sample: 16bit
+
+speaker:
+  - platform: i2s_audio
+    id: codec_speaker
+    i2s_audio_id: i2s_codec
+    dac_type: external
+    i2s_dout_pin: 15
+    audio_dac: codec
+    channel: left
+    sample_rate: 16000
+    bits_per_sample: 16bit
+
+media_player:
+  - platform: speaker
+    id: player
+    name: Lautsprecher
+    volume_initial: 60%
+    volume_max: 85%
+    announcement_pipeline:
+      speaker: codec_speaker
+      format: FLAC
+      sample_rate: 16000
+      num_channels: 1
+    on_announcement:
+      - switch.turn_on: amp
+    on_play:
+      - switch.turn_on: amp
+    on_idle:
+      - switch.turn_off: amp
+
+switch:
+  - platform: gpio
+    id: amp
+    pin:
+      number: 1
+      inverted: true # Verstärker ist bei LOW an
+    restore_mode: ALWAYS_OFF
+    internal: true
+  - platform: template
+    id: wake_enabled
+    name: Wake-Word
+    icon: mdi:microphone-message
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_ON
+    on_turn_on:
+      - if:
+          condition:
+            api.connected:
+          then:
+            - micro_wake_word.start:
+    on_turn_off:
+      - micro_wake_word.stop:
+  - platform: template
+    id: sound_reaction
+    name: Geräusch-Reaktion
+    icon: mdi:ear-hearing
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_ON
+    on_turn_on:
+      - sound_level.start: noise
+    on_turn_off:
+      - sound_level.stop: noise
+
+number:
+  - platform: template
+    id: startle_db
+    name: Schreck-Schwelle
+    icon: mdi:volume-vibrate
+    entity_category: config
+    unit_of_measurement: dB
+    min_value: 6
+    max_value: 50
+    step: 1
+    initial_value: 22
+    restore_value: true
+    optimistic: true
+
+globals:
+  - id: noise_floor # gleitender Grundpegel in dBFS
+    type: float
+    initial_value: "-60.0"
+  - id: last_startle
+    type: uint32_t
+    initial_value: "0"
+
+sensor:
+  - platform: sound_level
+    id: noise
+    microphone: mic
+    passive: false
+    measurement_duration: 100ms
+    peak:
+      id: noise_peak
+      internal: true
+      on_value:
+        - if:
+            condition:
+              lambda: |-
+                if (!std::isfinite(x)) return false;
+                const float jump = x - id(noise_floor);
+                // Laute Momente heben den Grundpegel nur langsam an, leise senken ihn schneller
+                id(noise_floor) += (jump > 0 ? 0.01f : 0.05f) * jump;
+                const uint32_t now = millis();
+                if (!id(sound_reaction).state || now < 20000) return false;
+                if (id(va).is_running() || id(player).state == media_player::MEDIA_PLAYER_STATE_ANNOUNCING ||
+                    id(player).state == media_player::MEDIA_PLAYER_STATE_PLAYING) return false;
+                if (id(buddy).get_mood() == "schlaeft") return false;
+                if (jump < id(startle_db).state || now - id(last_startle) < 5000) return false;
+                id(last_startle) = now;
+                return true;
+            then:
+              - lambda: id(buddy).flash_mood("ueberrascht", 1500);
+              - homeassistant.event:
+                  event: esphome.desk_buddy_geraeusch
+                  data:
+                    pegel: !lambda return str_sprintf("%.0f", x);
+    rms:
+      id: noise_rms
+      name: Geräuschpegel # dBFS (0 = Vollausschlag, leiser = negativer), keine geeichten dB(A)
+      filters:
+        - filter_out: nan
+        - sliding_window_moving_average:
+            window_size: 300
+            send_every: 300 # alle 30 s
+
+micro_wake_word:
+  id: mww
+  microphone: mic
+  models:
+    - model: ${wake_word}
+    - model: ${wake_word_2}
+  vad:
+  on_wake_word_detected:
+    - voice_assistant.start:
+        wake_word: !lambda return wake_word;
+
+voice_assistant:
+  id: va
+  microphone: mic
+  micro_wake_word: mww
+  media_player: player
+  noise_suppression_level: 2
+  auto_gain: 31dBFS
+  on_client_connected:
+    - if:
+        condition:
+          switch.is_on: wake_enabled
+        then:
+          - micro_wake_word.start:
+  on_client_disconnected:
+    - voice_assistant.stop:
+    - micro_wake_word.stop:
+    - lambda: id(buddy).clear_overlay();
+  on_listening:
+    - lambda: id(buddy).set_overlay("zuhoeren");
+  on_stt_vad_end:
+    - lambda: id(buddy).set_overlay("denken");
+  on_tts_start:
+    - lambda: id(buddy).set_overlay("sprechen");
+  on_end:
+    - script.execute: voice_done
+  on_error:
+    - logger.log:
+        level: WARN
+        format: "Sprachassistent: %s (%s)"
+        args: [message.c_str(), code.c_str()]
+    - script.execute: voice_done
+
+script:
+  # Nach Antwort oder Fehler: warten, bis fertig gesprochen ist, dann Laune zurück und wieder lauschen
+  - id: voice_done
+    mode: restart
+    then:
+      - wait_until:
+          condition:
+            not:
+              voice_assistant.is_running:
+          timeout: 120s
+      - lambda: id(buddy).clear_overlay();
+      - if:
+          condition:
+            and:
+              - switch.is_on: wake_enabled
+              - api.connected:
+          then:
+            - micro_wake_word.start:
+
+binary_sensor:
+  - id: !extend boot_button
+    # Doppelklick auf die Boot-Taste: sprechen ohne Wake-Word
+    on_double_click:
+      - micro_wake_word.stop:
+      - voice_assistant.start:

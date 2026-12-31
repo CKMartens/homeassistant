@@ -1,9 +1,13 @@
 # Desk Buddy – Stimmung für das Gesicht auf dem Freenove-Display (esphome/desk-buddy.yaml)
 #
-# Stand: v1.6 (2026-12-01), live in HA. Sensoren vom Büro-ALPSTUGA per Matter (sensor.buro_buro_luftgutesensor_*).
+# Stand: v2.0 (2026-12-31), VORBEREITET, noch nicht in HA eingespielt (live ist v1.6).
+#        CO2 vom ALPSTUGA ist raus (unzuverlässig), stattdessen gerechnete Lüftungsampel.
+#        Temperatur weiter vom Büro-ALPSTUGA per Matter.
 # Doku:  docs/desk_buddy.md
 #
 # Liefert:
+#   sensor.desk_buddy_luftungsbedarf    0-100 %, geschätzt aus Fensterkontakt und Schreibtisch-Verbrauch
+#     Attribut belegt, fenster_offen    womit gerade gerechnet wird
 #   sensor.desk_buddy_stimmung          Zustand = Ausdruck, den das Display zeigt
 #     Attribut farbe                    Gesichtsfarbe als Hex ("37E0FF") oder "auto" = nach Gefühl
 #     Attribut wetter                   Wetter auf Deutsch für die Infoleiste
@@ -51,6 +55,38 @@ input_select:
       - Blau
 
 template:
+  # Lüftungsampel ohne CO2-Sensor. Jede Minute:
+  #   Fenster offen (oder gekippt)      -> sinkt, nach min_leer Minuten auf 0
+  #   Fenster zu, Schreibtisch in Betrieb -> steigt, nach min_voll Minuten auf 100
+  #   Fenster zu, niemand am Platz      -> sinkt langsam (Undichtigkeit, Tür), nach min_ruhe auf 0
+  # 120 min passt zu ca. 35 m³ Raum und einer Person (grob 500 ppm CO2 pro Stunde).
+  # Ein Schätzwert, keine Messung. Der letzte Stand übersteht einen HA-Neustart.
+  - trigger:
+      - trigger: time_pattern
+        minutes: "/1"
+    variables:
+      min_voll: 120
+      min_leer: 10
+      min_ruhe: 300
+      watt_belegt: 40 # Schreibtisch-Verbrauch, ab dem jemand arbeitet: am Gerät ablesen und anpassen
+      offen: "{{ is_state('binary_sensor.homeatic_ip_drehgriff_buro_drehgriff_buro_fensterzustand', 'on') }}"
+      belegt: >
+        {{ states('sensor.buro_schreibtisch_verbrauch_leistung') | float(0) >= watt_belegt
+           and states('zone.home') | int(1) > 0 }}
+    sensor:
+      - name: Desk Buddy Lüftungsbedarf
+        unique_id: desk_buddy_lueftungsbedarf
+        icon: mdi:window-open-variant
+        unit_of_measurement: "%"
+        state_class: measurement
+        state: >
+          {% set alt = states('sensor.desk_buddy_luftungsbedarf') | float(0) %}
+          {% set schritt = -100 / min_leer if offen else (100 / min_voll if belegt else -100 / min_ruhe) %}
+          {{ [0, [100, alt + schritt] | min] | max | round(2) }}
+        attributes:
+          belegt: "{{ belegt }}"
+          fenster_offen: "{{ offen }}"
+
   - trigger:
       - trigger: time_pattern
         minutes: "/1"
@@ -60,20 +96,20 @@ template:
         entity_id:
           - input_select.desk_buddy_stimmung_test
           - input_select.desk_buddy_farbe
-          - sensor.buro_buro_luftgutesensor_kohlendioxid
+          - sensor.desk_buddy_luftungsbedarf
           - sensor.buro_buro_luftgutesensor_temperatur
           - weather.forecast_home
     variables:
       test: "{{ states('input_select.desk_buddy_stimmung_test') }}"
-      co2: "{{ states('sensor.buro_buro_luftgutesensor_kohlendioxid') | float(0) }}"
+      luft: "{{ states('sensor.desk_buddy_luftungsbedarf') | float(0) }}"
       temp: "{{ states('sensor.buro_buro_luftgutesensor_temperatur') | float(21) }}"
       wx: "{{ states('weather.forecast_home') }}"
       stimmung: >
         {% set h = now().hour %}
         {% if test not in ['Automatik', 'unknown', 'unavailable'] %}{{ test }}
         {% elif h >= 23 or h < 6 %}schlaeft
-        {% elif co2 >= 1400 %}lueften
-        {% elif co2 >= 1000 %}genervt
+        {% elif luft >= 95 %}lueften
+        {% elif luft >= 60 %}genervt
         {% elif temp < 18 %}frierend
         {% elif temp > 26 %}schwitzen
         {% elif h >= 21 or h < 7 %}muede
@@ -96,8 +132,8 @@ template:
             {% set texte = {
               'schlaeft': 'Zzz …',
               'muede': 'Langsam Feierabend?',
-              'lueften': 'Fenster auf! ' ~ (co2 | round(0) | int) ~ ' ppm',
-              'genervt': 'Luft wird dick … ' ~ (co2 | round(0) | int) ~ ' ppm',
+              'lueften': 'Fenster auf!',
+              'genervt': 'Luft wird dick …',
               'frierend': 'Brrr, nur ' ~ (temp | round(1)) ~ ' °C',
               'schwitzen': 'Puh, ' ~ (temp | round(1)) ~ ' °C!',
               'froehlich': 'Alles bestens!',

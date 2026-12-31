@@ -23,7 +23,7 @@ struct MoodSpec {
 
 enum Brow : uint8_t { BROW_NONE = 0, BROW_ANGRY, BROW_WORRIED, BROW_RAISED };
 enum Mouth : uint8_t { MOUTH_SMILE = 0, MOUTH_GRIN, MOUTH_FLAT, MOUTH_FROWN, MOUTH_O, MOUTH_SMALL };
-enum Fx : uint8_t { FX_NONE = 0, FX_SHIVER, FX_SHAKE, FX_SWEAT, FX_BREATHE };
+enum Fx : uint8_t { FX_NONE = 0, FX_SHIVER, FX_SHAKE, FX_SWEAT, FX_BREATHE, FX_THINK, FX_TALK };
 
 class DeskBuddyFace : public Component {
  public:
@@ -38,6 +38,10 @@ class DeskBuddyFace : public Component {
   void set_mood(const std::string &name);
   /// Show a mood for `ms` milliseconds, then return to the previous one.
   void flash_mood(const std::string &name, uint32_t ms);
+  /// Show an expression on top of the mood (voice assistant) until clear_overlay().
+  /// Moods arriving meanwhile are remembered and shown afterwards.
+  void set_overlay(const std::string &name);
+  void clear_overlay();
   const std::string &get_mood() const { return this->mood_name_; }
   void blink();
   void look(int16_t dx);
@@ -71,6 +75,7 @@ class DeskBuddyFace : public Component {
   int32_t color_override_{-1};  // -1 = colour from the mood
   const MoodSpec *mood_{nullptr};
   std::string mood_name_{"entspannt"};
+  bool overlay_{false};
   std::string restore_name_{};
   uint32_t restore_at_{0};
   uint32_t next_blink_{0};
