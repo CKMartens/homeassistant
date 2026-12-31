@@ -3,6 +3,7 @@
 #
 # Stand: siehe fw_version unten (Changelog in docs/desk_buddy.md)
 # Doku:   docs/desk_buddy.md
+# Audio:  esphome/desk-buddy-audio.yaml (optional: Mikrofon, Sprache, Geräusch-Reaktion)
 # HA:     packages/desk_buddy.yaml liefert sensor.desk_buddy_stimmung (+ Attribute farbe, wetter)
 #
 # Nutzung im ESPHome Device Builder:
@@ -16,7 +17,7 @@ substitutions:
   friendly_name: Desk Buddy
   # Bei jeder Änderung hochzählen: steht beim Start unten im Display, auf der
   # Infoseite und in HA als Firmware-Version des Geräts.
-  fw_version: "1.6"
+  fw_version: "2.0"
   # Neonplan-Farben aus dem Dashboard-Theme
   c_bg: "0x000000"
   c_bar: "0x0D1628"
@@ -24,7 +25,7 @@ substitutions:
   c_text: "0xE6F7FF"
   c_dim: "0x7A8CA8"
   # Entitäten in HA
-  e_co2: sensor.buro_buro_luftgutesensor_kohlendioxid
+  e_air: sensor.desk_buddy_luftungsbedarf # Lüftungsampel aus packages/desk_buddy.yaml, 0–100 %
   e_temp: sensor.buro_buro_luftgutesensor_temperatur
   e_hum: sensor.buro_buro_luftgutesensor_luftfeuchtigkeit
   e_pm25: sensor.buro_buro_luftgutesensor_pm25
@@ -194,12 +195,12 @@ sensor:
 
   # ---- Daten aus HA
   - platform: homeassistant
-    id: ha_co2
-    entity_id: ${e_co2}
+    id: ha_air
+    entity_id: ${e_air}
     on_value:
       - lvgl.label.update:
-          id: info_co2
-          text: !lambda 'return std::isnan(x) ? std::string("–") : str_sprintf("%.0f ppm", x);'
+          id: info_air
+          text: !lambda 'return std::isnan(x) ? std::string("–") : str_sprintf("%.0f %%", x);'
   - platform: homeassistant
     id: ha_out
     entity_id: ${e_out}
@@ -542,8 +543,8 @@ lvgl:
               - label: {id: info_temp, text: "–", styles: info_val, grid_cell_column_pos: 0, grid_cell_row_pos: 1}
               - label: {text: "Luftfeuchte", styles: info_key, grid_cell_column_pos: 1, grid_cell_row_pos: 0}
               - label: {id: info_hum, text: "–", styles: info_val, grid_cell_column_pos: 1, grid_cell_row_pos: 1}
-              - label: {text: "CO₂ Büro", styles: info_key, grid_cell_column_pos: 0, grid_cell_row_pos: 2}
-              - label: {id: info_co2, text: "–", styles: info_val, grid_cell_column_pos: 0, grid_cell_row_pos: 3}
+              - label: {text: "Lüften", styles: info_key, grid_cell_column_pos: 0, grid_cell_row_pos: 2}
+              - label: {id: info_air, text: "–", styles: info_val, grid_cell_column_pos: 0, grid_cell_row_pos: 3}
               - label: {text: "PM2.5", styles: info_key, grid_cell_column_pos: 1, grid_cell_row_pos: 2}
               - label: {id: info_pm25, text: "–", styles: info_val, grid_cell_column_pos: 1, grid_cell_row_pos: 3}
               - label: {text: "Außen", styles: info_key, grid_cell_column_pos: 0, grid_cell_row_pos: 4}

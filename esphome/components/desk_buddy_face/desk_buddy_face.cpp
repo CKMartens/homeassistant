@@ -34,6 +34,10 @@ static const MoodSpec MOODS[] = {
   {"frierend",     0x8CC4FF, 70,  86,  10,   0, BROW_WORRIED, MOUTH_FROWN, FX_SHIVER,   2000},
   {"schwitzen",    0xFFD24A, 80,  92,  26,   0, BROW_WORRIED, MOUTH_FLAT,  FX_SWEAT,    2500},
   {"ueberrascht",  0x37E0FF, 96, 124,   0,   0, BROW_RAISED,  MOUTH_O,     FX_NONE,        0},
+  // shown by the voice assistant (esphome/desk-buddy-audio.yaml)
+  {"zuhoeren",     0x4CFF6A, 90, 112,   0,   0, BROW_RAISED,  MOUTH_SMALL, FX_NONE,     4000},
+  {"denken",       0xB07CFF, 80,  96,  30,   0, BROW_WORRIED, MOUTH_FLAT,  FX_THINK,    2500},
+  {"sprechen",     0x37E0FF, 82, 100,   0,   0, BROW_NONE,    MOUTH_O,     FX_TALK,     2500},
 };
 // clang-format on
 static const size_t MOOD_COUNT = sizeof(MOODS) / sizeof(MOODS[0]);
@@ -310,6 +314,8 @@ void DeskBuddyFace::apply_(const MoodSpec &m, bool animate_it) {
   // effects: stop whatever ran before
   lv_anim_delete(this->eyes_, nullptr);
   lv_anim_delete(this->sweat_, nullptr);
+  lv_anim_delete(this->mouth_o_, nullptr);
+  lv_obj_set_size(this->mouth_o_, 36, 40);
   lv_obj_set_style_translate_x(this->eyes_, 0, 0);
   lv_obj_set_style_translate_y(this->eyes_, 0, 0);
   lv_obj_add_flag(this->sweat_, LV_OBJ_FLAG_HIDDEN);
@@ -323,6 +329,12 @@ void DeskBuddyFace::apply_(const MoodSpec &m, bool animate_it) {
       lv_obj_set_style_translate_y(this->sweat_, 0, 0);
       lv_obj_remove_flag(this->sweat_, LV_OBJ_FLAG_HIDDEN);
       animate(this->sweat_, exec_ty, 0, 30, 1600, 0, 0, true);
+      break;
+    case FX_THINK:  // eyes wander slowly from side to side
+      animate(this->eyes_, exec_tx, -16, 16, 900, 900, 0, true);
+      break;
+    case FX_TALK:  // mouth opens and closes
+      animate(this->mouth_o_, exec_height, 18, 44, 170, 170, 0, true);
       break;
     default:
       break;
@@ -338,7 +350,7 @@ void DeskBuddyFace::set_mood(const std::string &name) {
   }
   this->restore_at_ = 0;  // an explicit mood wins over a pending flash
   this->mood_name_ = m->name;
-  if (!this->created_)
+  if (!this->created_ || this->overlay_)
     return;
   if (this->mood_ == m)
     return;
@@ -348,12 +360,30 @@ void DeskBuddyFace::set_mood(const std::string &name) {
 
 void DeskBuddyFace::flash_mood(const std::string &name, uint32_t ms) {
   const MoodSpec *m = find_mood(name);
-  if (m == nullptr || !this->created_)
+  if (m == nullptr || !this->created_ || this->overlay_)
     return;
   if (this->restore_at_ == 0)
     this->restore_name_ = this->mood_name_;
   this->apply_(*m, true);
   this->restore_at_ = millis() + ms;
+}
+
+void DeskBuddyFace::set_overlay(const std::string &name) {
+  const MoodSpec *m = find_mood(name);
+  if (m == nullptr || !this->created_)
+    return;
+  this->restore_at_ = 0;
+  this->overlay_ = true;
+  if (this->mood_ != m)
+    this->apply_(*m, true);
+}
+
+void DeskBuddyFace::clear_overlay() {
+  if (!this->overlay_)
+    return;
+  this->overlay_ = false;
+  const MoodSpec *m = find_mood(this->mood_name_);
+  this->apply_(m != nullptr ? *m : MOODS[0], true);
 }
 
 void DeskBuddyFace::blink() {
